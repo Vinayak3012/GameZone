@@ -4,6 +4,9 @@ const cors = require("cors");
 
 const app = express();
 
+//routes
+const userRoutes = require("./routes/user");
+
 let corsOption = {
   origin: "http://localhost:5173", // Allow only requests from this origin
   methods: "GET,POST", // Allow only these methods
@@ -11,6 +14,8 @@ let corsOption = {
 };
 
 app.use(cors(corsOption));
+
+app.use("/", userRoutes);
 
 app.listen(process.env.PORT, () => {
   console.log("Server is at", process.env.PORT);
