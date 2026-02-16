@@ -1,0 +1,105 @@
+import { useState } from "react";
+import Message from "../Message";
+import { generatePuzzleNumber } from "../../utils/game/NumberMatrix";
+
+const puzzle = generatePuzzleNumber(0);
+
+export default function NumberMatrix() {
+  let [userMat, setUserMat] = useState(puzzle.mat);
+  let [message, setMessage] = useState("");
+
+  const handlePuzzleChange = (e, rowIndex, colIndex, value) => {
+    let temp = userMat.map((row) => [...row]);
+    value++;
+    if (value > puzzle.mat[0].length) {
+      value = 1;
+    }
+    temp[rowIndex][colIndex] = value;
+    setUserMat(temp);
+  };
+
+  function checkPuzzleAnswer() {
+    //no field is zero
+    for (let row of userMat) {
+      for (let col of row) {
+        if (col === 0) {
+          return setMessage("Please Ensure All Data is Field ");
+        }
+      }
+    }
+
+    //check answer
+    for (let i = 0; i < userMat.length; i++) {
+      for (let j = 0; j < userMat.length; j++) {
+        if (userMat[i][j] !== puzzle.ans[i][j]) {
+          return setMessage("Answer is wrong!");
+        }
+      }
+    }
+
+    return setMessage("Congratulations answer is correct!");
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-gray-950 to-black flex flex-col items-center justify-center p-6 text-white">
+      {/* Message Popup */}
+      {message && (
+        <div className="fixed top-6 right-6 z-50">
+          <Message message={message} setMessage={setMessage} />
+        </div>
+      )}
+
+      {/* Game Title */}
+      <h1 className="text-3xl font-extrabold mb-8 tracking-wider bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+        Number Matrix Challenge
+      </h1>
+
+      {/* Puzzle Board */}
+      <div className="bg-white/5 backdrop-blur-md border border-cyan-500/30 rounded-2xl p-6 shadow-[0_0_40px_rgba(0,255,255,0.15)]">
+        {userMat.map((row, rowIndex) => (
+          <div key={rowIndex} className="flex gap-5 mb-3">
+            {row.map((value, colIndex) => {
+              const isEditable = puzzle.mat[rowIndex][colIndex] === 0;
+
+              return (
+                <div
+                  key={colIndex}
+                  className={`group relative h-16 w-16 flex flex-col items-center justify-center rounded-xl font-bold text-lg transition-all duration-300
+  
+                    ${
+                      isEditable
+                        ? "bg-slate-800 border border-purple-500/50 hover:shadow-[0_0_15px_rgba(168,85,247,0.6)]"
+                        : "bg-slate-700 border border-cyan-500/40"
+                    }`}
+                >
+                  {/* Number */}
+                  <span className="z-10">{value}</span>
+
+                  {/* Switch Button (Only for editable cells) */}
+                  {isEditable && (
+                    <button
+                      onClick={(e) =>
+                        handlePuzzleChange(e, rowIndex, colIndex, value)
+                      }
+                      className="absolute bottom-1 text-[10px] px-2 py-0.5 bg-gradient-to-r from-purple-600 to-cyan-500 rounded-md opacity-0 group-hover:opacity-100 transition-all duration-200 hover:scale-105"
+                    >
+                      Switch
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+
+      {/* Check Answer Button */}
+      <button
+        onClick={checkPuzzleAnswer}
+        className="mt-8 px-8 py-3 rounded-xl font-semibold text-lg bg-gradient-to-r from-cyan-500 to-purple-600 hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.7)] transition-all duration-300"
+      >
+        Check Answer
+      </button>
+    </div>
+  );
+}
