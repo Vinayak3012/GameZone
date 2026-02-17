@@ -21,12 +21,11 @@ export function generatePuzzleNumber(level) {
 
   let emptyGrid = Array.from({ length: size }, () => Array(size).fill(0));
   let grid = validGrid(emptyGrid, size);
-
-  grid = randomRowSwift(grid, countRow, size);
-  grid = randomColSwift(grid, countCol, size);
+  randomRowSwift(grid, countRow, size);
+  randomColSwift(grid, countCol, size);
   let ans = grid.map((el) => [...el]);
   puzzle.ans = ans;
-  grid = makePuzzle(grid, mess, size);
+  makePuzzle(grid, mess, size);
   puzzle.mat = grid;
   console.log(puzzle);
   return puzzle;
@@ -51,7 +50,6 @@ function randomRowSwift(grid, n, size) {
     grid[num] = grid[num2];
     grid[num2] = temp;
   }
-  return grid;
 }
 
 function randomColSwift(grid, n, size) {
@@ -64,7 +62,6 @@ function randomColSwift(grid, n, size) {
       grid[i][num2] = temp;
     }
   }
-  return grid;
 }
 
 //add black in puzzle
@@ -74,7 +71,6 @@ function makePuzzle(grid, n, size) {
     let col = Math.floor(Math.random() * size);
     grid[row][col] = 0;
   }
-  return grid;
 }
 
 generatePuzzleNumber(1);

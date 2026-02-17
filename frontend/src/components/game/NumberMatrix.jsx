@@ -8,7 +8,7 @@ export default function NumberMatrix() {
   let [userMat, setUserMat] = useState(puzzle.mat);
   let [message, setMessage] = useState("");
 
-  const handlePuzzleChange = (e, rowIndex, colIndex, value) => {
+  const handlePuzzleChange = (rowIndex, colIndex, value) => {
     let temp = userMat.map((row) => [...row]);
     value++;
     if (value > puzzle.mat[0].length) {
@@ -78,8 +78,8 @@ export default function NumberMatrix() {
                   {/* Switch Button (Only for editable cells) */}
                   {isEditable && (
                     <button
-                      onClick={(e) =>
-                        handlePuzzleChange(e, rowIndex, colIndex, value)
+                      onClick={() =>
+                        handlePuzzleChange(rowIndex, colIndex, value)
                       }
                       className="absolute bottom-1 text-[10px] px-2 py-0.5 bg-gradient-to-r from-purple-600 to-cyan-500 rounded-md opacity-0 group-hover:opacity-100 transition-all duration-200 hover:scale-105"
                     >

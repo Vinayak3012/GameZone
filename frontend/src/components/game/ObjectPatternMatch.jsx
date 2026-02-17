@@ -1,0 +1,109 @@
+import { generatePatternPuzzle } from "../../utils/game/ObjectPatternMatch";
+import ImgBox from "./ImgBox";
+import { useState, useEffect } from "react";
+import Message from "../Message";
+
+const puzzle = generatePatternPuzzle(2);
+
+export default function ObjectPatternMatch() {
+  let [userMat, setUserMat] = useState(puzzle.mat);
+  let [colorI, setColorI] = useState(false);
+  let [otherI, setOtherI] = useState(false);
+  let [message, setMessage] = useState("");
+
+  useEffect(() => {
+    console.log("useEffect");
+    if (puzzle.pattern[0] == "orange") {
+      setColorI(true);
+    } else {
+      setOtherI(true);
+    }
+  }, []);
+
+  function handleObjectChange(el, index) {
+    let num = puzzle.pattern.indexOf(el);
+    num++;
+    if (puzzle.pattern.length === num) {
+      num = 0;
+    }
+    let temp = [...userMat];
+    temp[index] = puzzle.pattern[num];
+    console.log(temp);
+    setUserMat(temp);
+  }
+
+  function checkAnswer() {
+    for (let i = 0; i < puzzle.mat.length; i++) {
+      if (userMat[i] === "-") {
+        return setMessage("Please Ensure All Data is Field ");
+      }
+    }
+
+    for (let i = 0; i < puzzle.mat.length; i++) {
+      if (userMat[i] !== puzzle.ans[i]) {
+        return setMessage("Answer Is Wrong!");
+      }
+    }
+    return setMessage("Congratulations answer is correct!");
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-gray-950 to-black flex flex-col items-center justify-start pt-28 text-white">
+      {/* Floating Message */}
+      {message && (
+        <div className="fixed top-6 right-6 z-50">
+          <Message message={message} setMessage={setMessage} />
+        </div>
+      )}
+
+      {/* Game Board Container */}
+      <div
+        className="bg-white/5 backdrop-blur-md border border-purple-500/20 
+rounded-2xl p-6 shadow-[0_0_40px_rgba(168,85,247,0.15)]
+max-w-6xl w-full"
+      >
+        <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 gap-4 justify-items-center">
+          {userMat.map((el, index) => {
+            const isEditable = puzzle.mat[index] === "-";
+
+            return (
+              <div
+                key={index}
+                className="flex flex-col items-center group relative"
+              >
+                <ImgBox
+                  color={colorI ? el : "gray"}
+                  img_name={otherI ? el : ""}
+                />
+
+                {isEditable && (
+                  <button
+                    onClick={() => handleObjectChange(el, index)}
+                    className="mt-1 text-[10px] px-2 py-0.5 rounded-md
+              bg-gradient-to-r from-purple-600 to-cyan-500
+              opacity-50 group-hover:opacity-100
+              transition-all duration-300
+              hover:scale-105"
+                  >
+                    Switch
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Check Answer Button */}
+      <button
+        onClick={checkAnswer}
+        className="mt-10 px-10 py-3 text-lg font-semibold rounded-xl
+    bg-gradient-to-r from-cyan-500 to-purple-600
+    hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.7)]
+    transition-all duration-300"
+      >
+        Check Answer
+      </button>
+    </div>
+  );
+}

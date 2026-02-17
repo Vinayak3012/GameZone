@@ -7,6 +7,7 @@ import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import Message from "../components/Message";
 import NumberMatrix from "../components/game/NumberMatrix";
 import Navbar from "../components/Navbar";
+import ObjectPatternMatch from "../components/game/ObjectPatternMatch";
 
 export default function Home() {
   let [screen, setScreen] = useState("Home");
@@ -57,7 +58,8 @@ export default function Home() {
 
           {/* game */}
 
-          <NumberMatrix />
+          {/* <NumberMatrix /> */}
+          <ObjectPatternMatch />
         </div>
       )}
     </div>
