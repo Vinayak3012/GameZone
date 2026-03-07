@@ -11,11 +11,14 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",
+    "axios": "^1.13.6",
     "firebase": "^12.9.0",
+    "idb": "^8.0.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-firebase-hooks": "^5.1.1",
     "react-router-dom": "^7.13.0",
+    "react-timer-hook": "^4.0.5",
     "tailwindcss": "^4.1.18"
   },
   "devDependencies": {

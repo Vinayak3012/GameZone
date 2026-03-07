@@ -13,9 +13,11 @@ let corsOption = {
   allowedHeaders: ["Content-Type", "Authorization"], // Allow only these headers
 };
 
+//middlewares
 app.use(cors(corsOption));
+app.use(express.json());
 
-app.use("/", userRoutes);
+app.use("/api/", userRoutes);
 
 app.listen(process.env.PORT, () => {
   console.log("Server is at", process.env.PORT);

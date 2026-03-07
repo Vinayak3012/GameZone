@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { auth } from "../config/firebase";
+import axios from "axios";
 import {
   createUserWithEmailAndPassword,
   sendEmailVerification,
 } from "firebase/auth";
+
+
 
 export default function SignIn({ setScreen, setMessage }) {
   const [email, setEmail] = useState("");
@@ -19,61 +22,113 @@ export default function SignIn({ setScreen, setMessage }) {
       );
 
       const user = userCredential.user;
-
-      setMessage("Signup successful! ✅ Verification email sent.");
-      setScreen("Home");
+      const token = await user.getIdToken();
+      handleRegisterUser(token);
     } catch (err) {
-      console.log("Sign In Error = ", err);
+      console.log(err);
+      setMessage("Account is already Registered! Please Login");
+    }
+  };
+
+  const handleRegisterUser = async (token) => {
+    try {
+      let res = await axios.post(
+        "http://localhost:5555/api/register",
+        {},
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+      console.log(res);
+      if (res.data.status === "success") {
+        setMessage(res.data.message);
+        console.log("active");
+        setScreen("Home");
+      } else {
+        setMessage(res.data.message);
+        setScreen("SignIn");
+      }
+    } catch (err) {
+      console.log("User Registering error", err);
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-49">
       {/* Modal Card */}
-      <div className="bg-white w-full max-w-md rounded-2xl shadow-xl p-6 space-y-5">
+      <div
+        className="relative w-full max-w-md mx-4
+  bg-slate-900/80 backdrop-blur-xl
+  border border-purple-500/30
+  rounded-3xl shadow-[0_0_40px_rgba(168,85,247,0.2)]
+  p-8 space-y-6 text-white"
+      >
+        {/* Soft Neon Border Layer */}
+        <div className="absolute inset-0 rounded-3xl border border-cyan-400/20 pointer-events-none"></div>
+
         {/* Header */}
-        <div className="flex justify-between items-center border-b pb-3">
-          <h2 className="text-xl font-semibold">Create Account</h2>
+        <div className="flex justify-between items-center border-b border-slate-700 pb-4">
+          <h2 className="text-2xl font-bold tracking-wide bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
+            Create Account
+          </h2>
+
           <button
             onClick={() => setScreen("Login")}
-            className="text-gray-500 hover:text-black text-lg"
+            className="text-gray-400 hover:text-cyan-400 text-xl transition duration-200"
           >
             ✕
           </button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleAuth} className="space-y-4">
+        <form onSubmit={handleAuth} className="space-y-5">
+          {/* Email */}
           <input
             type="email"
             placeholder="Email"
             required
+            autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="w-full px-4 py-3 rounded-xl
+        bg-slate-800 border border-slate-700
+        focus:border-purple-400 focus:ring-2 focus:ring-purple-400/40
+        outline-none transition-all duration-300"
           />
 
+          {/* Password */}
           <input
             type="password"
             placeholder="Password"
             required
             value={password}
+            autoComplete="current-password"
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="w-full px-4 py-3 rounded-xl
+        bg-slate-800 border border-slate-700
+        focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/40
+        outline-none transition-all duration-300"
           />
 
+          {/* Sign Up Button */}
           <button
             type="submit"
-            className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition"
+            className="w-full py-3 rounded-xl font-semibold text-lg
+        bg-gradient-to-r from-purple-500 to-cyan-500
+        hover:scale-105 hover:shadow-[0_0_25px_rgba(0,255,255,0.6)]
+        transition-all duration-300"
           >
             Sign Up
           </button>
 
+          {/* Switch to Login */}
           <p
             onClick={() => setScreen("Login")}
-            className="text-sm text-center text-blue-600 cursor-pointer hover:underline"
+            className="text-sm text-center text-gray-400 cursor-pointer
+        hover:text-cyan-400 transition duration-200"
           >
-            Already have an account? Login
+            Already have an account?
+            <span className="text-cyan-400 ml-1">Login</span>
           </p>
         </form>
       </div>

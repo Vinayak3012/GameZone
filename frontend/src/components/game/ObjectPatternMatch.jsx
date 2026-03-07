@@ -3,16 +3,13 @@ import ImgBox from "./ImgBox";
 import { useState, useEffect } from "react";
 import Message from "../Message";
 
-const puzzle = generatePatternPuzzle(2);
-
-export default function ObjectPatternMatch() {
+export default function ObjectPatternMatch({ options, puzzle }) {
   let [userMat, setUserMat] = useState(puzzle.mat);
   let [colorI, setColorI] = useState(false);
   let [otherI, setOtherI] = useState(false);
   let [message, setMessage] = useState("");
 
   useEffect(() => {
-    console.log("useEffect");
     if (puzzle.pattern[0] == "orange") {
       setColorI(true);
     } else {
@@ -28,27 +25,29 @@ export default function ObjectPatternMatch() {
     }
     let temp = [...userMat];
     temp[index] = puzzle.pattern[num];
-    console.log(temp);
     setUserMat(temp);
   }
 
   function checkAnswer() {
+    options.pause();
     for (let i = 0; i < puzzle.mat.length; i++) {
       if (userMat[i] === "-") {
+        options.start();
         return setMessage("Please Ensure All Data is Field ");
       }
     }
 
     for (let i = 0; i < puzzle.mat.length; i++) {
       if (userMat[i] !== puzzle.ans[i]) {
+        options.start();
         return setMessage("Answer Is Wrong!");
       }
     }
-    return setMessage("Congratulations answer is correct!");
+    options.checkScore();
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-gray-950 to-black flex flex-col items-center justify-start pt-28 text-white">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-gray-950 to-black flex flex-col items-center justify-start  text-white">
       {/* Floating Message */}
       {message && (
         <div className="fixed top-6 right-6 z-50">
@@ -57,6 +56,9 @@ export default function ObjectPatternMatch() {
       )}
 
       {/* Game Board Container */}
+      <h1 className="text-3xl font-extrabold mb-8 tracking-wider bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+        Object Pattern Challenge
+      </h1>
       <div
         className="bg-white/5 backdrop-blur-md border border-purple-500/20 
 rounded-2xl p-6 shadow-[0_0_40px_rgba(168,85,247,0.15)]

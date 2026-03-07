@@ -64,4 +64,4 @@ function addBlank(pattern, count) {
   }
 }
 
-generatePatternPuzzle(0);
+// generatePatternPuzzle(0);

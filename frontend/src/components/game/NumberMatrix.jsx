@@ -1,10 +1,7 @@
 import { useState } from "react";
 import Message from "../Message";
-import { generatePuzzleNumber } from "../../utils/game/NumberMatrix";
 
-const puzzle = generatePuzzleNumber(0);
-
-export default function NumberMatrix() {
+export default function NumberMatrix({ options, puzzle }) {
   let [userMat, setUserMat] = useState(puzzle.mat);
   let [message, setMessage] = useState("");
 
@@ -19,10 +16,12 @@ export default function NumberMatrix() {
   };
 
   function checkPuzzleAnswer() {
+    options.pause();
     //no field is zero
     for (let row of userMat) {
       for (let col of row) {
         if (col === 0) {
+          options.start();
           return setMessage("Please Ensure All Data is Field ");
         }
       }
@@ -32,12 +31,12 @@ export default function NumberMatrix() {
     for (let i = 0; i < userMat.length; i++) {
       for (let j = 0; j < userMat.length; j++) {
         if (userMat[i][j] !== puzzle.ans[i][j]) {
+          options.start();
           return setMessage("Answer is wrong!");
         }
       }
     }
-
-    return setMessage("Congratulations answer is correct!");
+    options.checkScore();
   }
 
   return (

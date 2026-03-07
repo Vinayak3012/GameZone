@@ -1,0 +1,40 @@
+
+New concept
+
+1. useState only change if there is new reference variable 
+-Ex. array address 500 same array passed to change value under it(array.name=="vinu") no state Change
+-prevention use: map OR {...} for array, object. it create a new array for variable use function (prev)=> prev+1;
+
+2. useState will re-render only re-render the component
+
+-Ex. function(){
+    count=1
+    setCount((prev)=> prev+1)
+    count still == 1 even it rerender because it not run function on rerender
+    }  
+
+3. all hook dependency will work on changing reference    
+
+
+
+
+NO OFFLINE MODE
+
+--DONE--
+1. backend with user auth 
+2. generate score based on success,partial fail,failure 
+3. challenge: if user in guest mode then login --> update daily score 
+4. challenge: how to delete indexdb data daily (puzzle_info=[] and attempted=false)
+
+
+TO DO->
+6-03-2026
+1. score add to backend and streak and fix schema
+2. leaderboard
+3. if user start challenge and then back
+
+7-03-2026  
+background task
+
+
+
