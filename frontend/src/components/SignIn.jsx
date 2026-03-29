@@ -1,16 +1,19 @@
 import { useState } from "react";
 import { auth } from "../config/firebase";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
+
 import {
   createUserWithEmailAndPassword,
   sendEmailVerification,
+  updateProfile,
 } from "firebase/auth";
 
-
-
-export default function SignIn({ setScreen, setMessage }) {
+export default function SignIn({ setMessage }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [username, setUsername] = useState("");
+  const navigate = useNavigate();
 
   const handleAuth = async (e) => {
     e.preventDefault();
@@ -22,8 +25,14 @@ export default function SignIn({ setScreen, setMessage }) {
       );
 
       const user = userCredential.user;
-      const token = await user.getIdToken();
-      handleRegisterUser(token);
+      const uniqueName = `${username}_${Math.random().toString(36).slice(2, 6)}`;
+
+      await updateProfile(user, {
+        displayName: uniqueName,
+      });
+
+      const token = await user.getIdToken(true);
+      await handleRegisterUser(token);
     } catch (err) {
       console.log(err);
       setMessage("Account is already Registered! Please Login");
@@ -39,14 +48,12 @@ export default function SignIn({ setScreen, setMessage }) {
           headers: { Authorization: `Bearer ${token}` },
         },
       );
-      console.log(res);
       if (res.data.status === "success") {
         setMessage(res.data.message);
-        console.log("active");
-        setScreen("Home");
+        navigate("/");
       } else {
         setMessage(res.data.message);
-        setScreen("SignIn");
+        navigate("/login");
       }
     } catch (err) {
       console.log("User Registering error", err);
@@ -82,6 +89,18 @@ export default function SignIn({ setScreen, setMessage }) {
 
         {/* Form */}
         <form onSubmit={handleAuth} className="space-y-5">
+          <input
+            type="text"
+            placeholder="Username"
+            required
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            className="w-full px-4 py-3 rounded-xl
+        bg-slate-800 border border-slate-700
+        focus:border-purple-400 focus:ring-2 focus:ring-purple-400/40
+        outline-none transition-all duration-300"
+          />
+
           {/* Email */}
           <input
             type="email"
@@ -123,7 +142,7 @@ export default function SignIn({ setScreen, setMessage }) {
 
           {/* Switch to Login */}
           <p
-            onClick={() => setScreen("Login")}
+            onClick={() => navigate("/login")}
             className="text-sm text-center text-gray-400 cursor-pointer
         hover:text-cyan-400 transition duration-200"
           >

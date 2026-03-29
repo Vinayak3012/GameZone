@@ -1,20 +1,22 @@
 import { useState } from "react";
 import { auth } from "../config/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
+import { useNavigate } from "react-router-dom";
 
-export default function Login({ setScreen, setMessage }) {
+export default function Login({ setMessage }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const navigate = useNavigate();
 
   const handleAuth = async (e) => {
     e.preventDefault();
     try {
       await signInWithEmailAndPassword(auth, email, password);
       setMessage("Login Successful!");
-      setScreen("Home");
+      navigate("/");
     } catch (err) {
       setMessage("User Does't Exist!");
-      setScreen("SignIn");
+      navigate("/register");
       console.log("Login Error = ", err);
     }
   };
@@ -89,7 +91,7 @@ export default function Login({ setScreen, setMessage }) {
         </form>
 
         <p
-          onClick={() => setScreen("SignIn")}
+          onClick={() => navigate("/register")}
           className="text-sm text-center text-blue-600 cursor-pointer hover:underline"
         >
           Not Registered Yet? SignUp
@@ -104,7 +106,7 @@ export default function Login({ setScreen, setMessage }) {
 
         {/* Guest Mode */}
         <button
-          onClick={() => setScreen("Home")}
+          onClick={() => navigate("/")}
           className="w-full py-3 rounded-xl font-semibold
       bg-slate-800 border border-cyan-400/30
       hover:bg-slate-700 hover:shadow-[0_0_15px_rgba(0,255,255,0.5)]

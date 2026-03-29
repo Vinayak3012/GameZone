@@ -9,7 +9,6 @@ export default function PuzzleResultModal({
   onNext,
   onGiveUp,
 }) {
-  console.log(puzzleNo);
   return (
     <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
       <div className="bg-gray-900 text-white w-[90%] max-w-md rounded-2xl p-8 shadow-2xl relative">

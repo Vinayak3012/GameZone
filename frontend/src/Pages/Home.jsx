@@ -1,39 +1,21 @@
-import { auth, provider } from "../config/firebase";
 import { useState, useEffect } from "react";
-import { useAuthState } from "react-firebase-hooks/auth";
-import SignIn from "../components/SignIn";
-import Login from "../components/Login";
-import { signOut } from "firebase/auth";
-import Message from "../components/Message";
-import Navbar from "../components/Navbar";
 import GameUI from "../components/dailyChallenges/GameUi";
 import axios from "axios";
-
 // const token = await user.getIdToken();
 // console.log(token);
 
 import { addUser, getUser, updateUser, deleteUser } from "../config/idb";
 import { DailyPuzzle } from "../utils/dailyFivePuzzleGenerator";
+import Leaderboard from "./Leaderboard";
 
 const GUEST_USER_ID = 808;
 
-export default function Home() {
-  let [screen, setScreen] = useState("Home");
-  let [message, setMessage] = useState("");
-  let [user, loading, error] = useAuthState(auth);
+export default function Home({ user,auth, setMessage }) {
+  let [screen, setScreen] = useState("Game");
 
   useEffect(() => {
-    if (loading) {
-      return;
-    }
-    if (!user) {
-      setScreen("Login");
-      setMessage("Please Login To Forward");
-    } else {
-      sendSyncData();
-      setScreen("Home");
-    }
-
+    updateStreakCount();
+    sendSyncData();
     async function generateData() {
       const date = new Date();
       const formattedDate = date.toISOString().split("T")[0];
@@ -44,6 +26,7 @@ export default function Home() {
           id: GUEST_USER_ID,
           name: "GUEST",
           attempted: false,
+          isStreakAdded: false,
           date: formattedDate,
           daily_puzzle_data: {
             puzzle_info: [],
@@ -52,6 +35,7 @@ export default function Home() {
       } else {
         if (userDB.date !== formattedDate) {
           userDB.date = formattedDate;
+          userDB.isStreakAdded = false;
           ((userDB.attempted = false),
             (userDB.daily_puzzle_data = {
               puzzle_info: [],
@@ -62,7 +46,44 @@ export default function Home() {
       }
     }
     generateData();
-  }, [auth, loading, user]);
+  }, [user]);
+
+  async function updateStreakCount() {
+    try {
+      const userAuth = auth.currentUser;
+      const userIDB = await getUser(GUEST_USER_ID);
+      const token = await userAuth.getIdToken();
+      if (!userIDB.isStreakAdded) {
+        console.log("updating streak wait");
+        const res = await axios.patch(
+          "http://localhost:5555/api/daily-activity-changes",
+          {},
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          },
+        );
+
+        if (res.data.status === "success") {
+          userIDB.isStreakAdded = true;
+          await updateUser(userIDB);
+          setMessage(res.data.message);
+        }
+
+        if (res.data.status === "failure") {
+          userIDB.isStreakAdded = true;
+          await updateUser(userIDB);
+          console.log(res.data.message);
+        }
+      } else {
+        console.log("streak already updated today");
+      }
+    } catch (err) {
+      console.log("streak update error", err);
+    }
+  }
 
   async function sendSyncData() {
     const userIDB = await getUser(GUEST_USER_ID);
@@ -98,6 +119,11 @@ export default function Home() {
       }
       difficulty[user.level] = difficulty[user.level] + 1;
     }
+    let isFullyCompleted =
+      userDB.daily_puzzle_data.puzzle_info[
+        userDB.daily_puzzle_data.puzzle_info.length - 1
+      ].status;
+
     const maxLevel = Object.keys(difficulty).reduce((a, b) =>
       difficulty[a] > difficulty[b] ? a : b,
     );
@@ -110,10 +136,11 @@ export default function Home() {
         score: score,
         timeUsed: timeUsed,
         puzzle_id: DailyPuzzle.daily_puzzle_id,
+        isFullyCompleted: isFullyCompleted,
       };
       try {
         const res = await axios.post(
-          "http://localhost:5555/api/dailyScore",
+          "http://localhost:5555/api/daily-score",
           payload,
           {
             headers: {
@@ -128,6 +155,14 @@ export default function Home() {
             puzzle_info: [],
           };
           await updateUser(userDB);
+        }
+
+        if (res.data.status === "failure") {
+          userDB.daily_puzzle_data = {
+            puzzle_info: [],
+          };
+          await updateUser(userDB);
+          console.log(res.data.message);
         }
       } catch (err) {
         console.log("Something went wrong", err);
@@ -146,12 +181,6 @@ export default function Home() {
     return Math.round(base * (0.5 + timeFactor));
   }
 
-  // console.log(user);
-  const handleLogout = async () => {
-    await signOut(auth);
-    setMessage("Logged out successfully");
-  };
-
   return (
     <div className="min-h-screen relative bg-gradient-to-br from-slate-900 via-gray-950 to-black text-white overflow-hidden">
       {/* Soft Glow Background Effects */}
@@ -159,28 +188,24 @@ export default function Home() {
       <div className="absolute bottom-[-120px] right-[-120px] w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl"></div>
 
       {/* Navbar */}
-      <Navbar options={{ user, setScreen, handleLogout }} />
 
       {/* Content Wrapper */}
       <div className="relative z-10 pt-22 px-6">
-        {message && (
-          <div className="fixed top-20 right-6 z-50">
-            <Message message={message} setMessage={setMessage} />
-          </div>
-        )}
-
-        {screen == "SignIn" && (
-          <SignIn setScreen={setScreen} setMessage={setMessage} />
-        )}
-
-        {screen == "Login" && (
-          <Login setScreen={setScreen} setMessage={setMessage} />
-        )}
-
-        {screen == "Home" && (
+        {screen == "Game" && (
           <div className="mx-auto">
             {/* Game */}
             <GameUI setMessage={setMessage} user={user} />
+          </div>
+        )}
+
+        {screen == "Leaderboard" && (
+          <div className="mx-auto">
+            {/* Game */}
+            <Leaderboard
+              setMessage={setMessage}
+              user={user}
+              setScreen={setScreen}
+            />
           </div>
         )}
       </div>

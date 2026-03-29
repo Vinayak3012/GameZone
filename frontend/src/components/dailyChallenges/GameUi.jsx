@@ -1,12 +1,6 @@
 import { useState } from "react";
 import { useStopwatch } from "react-timer-hook";
-import {
-  addUser,
-  getUser,
-  updateUser,
-  getAllUser,
-  deleteUser,
-} from "../../config/idb";
+import { getUser, updateUser } from "../../config/idb";
 import { DailyPuzzle } from "../../utils/dailyFivePuzzleGenerator";
 import PuzzleResultModal from "../modals/PuzzleResultModal";
 import NumberMatrix from "../game/NumberMatrix";
@@ -52,7 +46,7 @@ export default function GameUI({ setMessage, user }) {
   async function checkScore() {
     pause();
     let res = await getUser(GUEST_USER_ID);
-    console.log(res);
+    // console.log(res);
 
     res.attempted = true;
     res.daily_puzzle_data.daily_puzzle_id = DailyPuzzle.daily_puzzle_id;
@@ -145,6 +139,11 @@ export default function GameUI({ setMessage, user }) {
     const maxLevel = Object.keys(difficulty).reduce((a, b) =>
       difficulty[a] > difficulty[b] ? a : b,
     );
+
+    let isFullyCompleted =
+      userDB.daily_puzzle_data.puzzle_info[
+        userDB.daily_puzzle_data.puzzle_info.length - 1
+      ].status;
     const score = generateScore(maxLevel, cleared, timeUsed);
 
     //i have to pass- score , timeUsed , puzzle_id
@@ -154,10 +153,11 @@ export default function GameUI({ setMessage, user }) {
         score: score,
         timeUsed: timeUsed,
         puzzle_id: DailyPuzzle.daily_puzzle_id,
+        isFullyCompleted: isFullyCompleted,
       };
       try {
         const res = await axios.post(
-          "http://localhost:5555/api/dailyScore",
+          "http://localhost:5555/api/daily-score",
           payload,
           {
             headers: {
@@ -174,6 +174,13 @@ export default function GameUI({ setMessage, user }) {
           await updateUser(userDB);
         }
 
+        if (res.data.status === "failure") {
+          userDB.daily_puzzle_data = {
+            puzzle_info: [],
+          };
+          await updateUser(userDB);
+          console.log(res.data.message);
+        }
       } catch (err) {
         console.log("Something went wrong", err);
       }

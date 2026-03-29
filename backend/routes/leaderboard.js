@@ -1,0 +1,137 @@
+const express = require("express");
+const Router = express.Router();
+const pool = require("../config/db");
+const wrapAsync = require("../utils/wrapAsync");
+const ExpressError = require("../utils/expressError");
+const { verifyUser } = require("../middlewares/user");
+const { validatePaginationInput } = require("../middlewares/verifyInput");
+
+// overall-total-points
+// overall-avg-time
+Router.get(
+  "/daily",
+  verifyUser,
+  validatePaginationInput,
+  wrapAsync(async (req, res) => {
+    const { page, limit } = req.paginationData;
+    const OFFSET = (page - 1) * limit;
+    //daily
+    const now = new Date();
+    const formattedDate = now.toLocaleDateString("en-CA", {
+      timeZone: "Asia/Kolkata",
+    });
+    let query = `SELECT users.username,daily_challenge_scores.score,daily_challenge_scores.time_taken
+     FROM daily_challenge_scores INNER JOIN users
+     ON daily_challenge_scores.user_id = users.id
+     WHERE play_date = ($1)  
+     ORDER BY daily_challenge_scores.score DESC, daily_challenge_scores.time_taken
+     OFFSET ($2)
+     LIMIT ($3)`;
+    const dailyScores = await pool.query(query, [formattedDate, OFFSET, limit]);
+
+    query = `
+        SELECT COUNT(*) as total_records
+        FROM daily_challenge_scores
+    `;
+    const metaData = await pool.query(query);
+    let totalRecords = parseInt(metaData.rows[0].total_records);
+    let totalPages = Math.ceil(totalRecords / limit);
+
+    const leaderboard = {
+      data: dailyScores.rows,
+      page: page,
+      limit: limit,
+      totalPages: totalPages,
+      totalRecords: totalRecords,
+    };
+
+    res.status(200).json({ status: "success", leaderboard: leaderboard });
+  }),
+);
+
+//weekly
+//monthly
+//yearly
+
+Router.get(
+  "/overall-total-points",
+  verifyUser,
+  validatePaginationInput,
+  wrapAsync(async (req, res) => {
+    const { page, limit } = req.paginationData;
+    const OFFSET = (page - 1) * limit; //number of item per page
+
+    //overall Total Points
+    let query = `
+        SELECT users.username, user_stats_daily_challenges.total_points
+        FROM user_stats_daily_challenges
+        INNER JOIN users 
+        ON user_stats_daily_challenges.user_id = users.id
+        ORDER BY user_stats_daily_challenges.total_points DESC
+        OFFSET ($1)
+        LIMIT ($2)
+    `;
+    const overallTotalPoints = await pool.query(query, [OFFSET, limit]);
+
+    //pagination meta data
+    query = `
+        SELECT COUNT(*) as total_records
+        FROM user_stats_daily_challenges
+    `;
+    const metaData = await pool.query(query);
+    let totalRecords = parseInt(metaData.rows[0].total_records);
+    let totalPages = Math.ceil(totalRecords / limit);
+
+    const leaderboard = {
+      data: overallTotalPoints.rows,
+      page: page,
+      limit: limit,
+      totalPages: totalPages,
+      totalRecords: totalRecords,
+    };
+
+    res.status(200).json({ status: "success", leaderboard: leaderboard });
+  }),
+);
+
+Router.get(
+  "/overall-avg-time",
+  verifyUser,
+  validatePaginationInput,
+  wrapAsync(async (req, res) => {
+    const { page, limit } = req.paginationData;
+
+    const OFFSET = (page - 1) * limit;
+    // console.log(page, limit, OFFSET);
+
+    //overall Avg Time
+    let query = `SELECT users.username, user_stats_daily_challenges.puzzle_solve_count, user_stats_daily_challenges.avg_solve_time 
+          FROM user_stats_daily_challenges INNER JOIN users
+          ON user_stats_daily_challenges.user_id = users.id 
+          ORDER BY user_stats_daily_challenges.puzzle_solve_count DESC, user_stats_daily_challenges.avg_solve_time
+          OFFSET ($1)
+          LIMIT ($2)`;
+    const overallAvgTime = await pool.query(query, [OFFSET, limit]);
+
+    query = `
+        SELECT COUNT(*) as total_records
+        FROM user_stats_daily_challenges INNER JOIN users
+        ON user_stats_daily_challenges.user_id = users.id 
+    `;
+    const metaData = await pool.query(query);
+    let totalRecords = parseInt(metaData.rows[0].total_records);
+    let totalPages = Math.ceil(totalRecords / limit);
+
+    const leaderboard = {
+      data: overallAvgTime.rows,
+      page: page,
+      limit: limit,
+      totalPages: totalPages,
+      totalRecords: totalRecords,
+    };
+
+    res.status(200).json({ status: "success", leaderboard: leaderboard });
+  }),
+);
+
+module.exports = Router;

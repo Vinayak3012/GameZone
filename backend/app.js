@@ -4,12 +4,16 @@ const cors = require("cors");
 
 const app = express();
 
+//utils
+const ExpressError = require("./utils/expressError");
+
 //routes
 const userRoutes = require("./routes/user");
+const leaderboardRoutes = require("./routes/leaderboard");
 
 let corsOption = {
   origin: "http://localhost:5173", // Allow only requests from this origin
-  methods: "GET,POST", // Allow only these methods
+  methods: "GET,POST,PUT,PATCH", // Allow only these methods
   allowedHeaders: ["Content-Type", "Authorization"], // Allow only these headers
 };
 
@@ -18,6 +22,17 @@ app.use(cors(corsOption));
 app.use(express.json());
 
 app.use("/api/", userRoutes);
+app.use("/api/leaderboards/", leaderboardRoutes);
+
+app.use((req, res, next) => {
+  return next(new ExpressError(404, "Route Not Found!"));
+});
+
+app.use((err, req, res, next) => {
+  let { statusCode = 500, message = "Something Went Wrong" } = err;
+  console.log(err);
+  res.status(statusCode).json({ status: "failure", message: message });
+});
 
 app.listen(process.env.PORT, () => {
   console.log("Server is at", process.env.PORT);
