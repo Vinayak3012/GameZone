@@ -9,7 +9,7 @@ import {
   updateProfile,
 } from "firebase/auth";
 
-export default function SignIn({ setMessage }) {
+export default function SignIn({ setMessage, setGameLoading }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -17,6 +17,7 @@ export default function SignIn({ setMessage }) {
 
   const handleAuth = async (e) => {
     e.preventDefault();
+    setGameLoading(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(
         auth,
@@ -36,6 +37,8 @@ export default function SignIn({ setMessage }) {
     } catch (err) {
       console.log(err);
       setMessage("Account is already Registered! Please Login");
+    } finally {
+      setGameLoading(false);
     }
   };
 
@@ -78,13 +81,6 @@ export default function SignIn({ setMessage }) {
           <h2 className="text-2xl font-bold tracking-wide bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
             Create Account
           </h2>
-
-          <button
-            onClick={() => setScreen("Login")}
-            className="text-gray-400 hover:text-cyan-400 text-xl transition duration-200"
-          >
-            ✕
-          </button>
         </div>
 
         {/* Form */}

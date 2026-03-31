@@ -4,7 +4,7 @@ const CELL_SIZE = 12;
 const CELL_GAP = 3;
 const MONTH_GAP = 10;
 
-// ✅ Local-time safe — no UTC shift
+//  Local-time safe — no UTC shift
 const toLocalDateStr = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
     d.getDate(),
@@ -50,7 +50,7 @@ export default function Heatmap({ activity }) {
         const week = [];
         for (let d = 0; d < 7; d++) {
           const dateObj = new Date(cursor);
-          const dateStr = toLocalDateStr(dateObj); // ✅ fixed
+          const dateStr = toLocalDateStr(dateObj);
           const isCurrentMonth = dateObj.getMonth() === month;
           const isFuture = dateObj > today;
 

@@ -5,7 +5,7 @@ import Heatmap from "../components/Heatmap";
 
 // import Heatmap from "../components/Heatmap"; // use later
 
-export default function Profile({ user, setMessage }) {
+export default function Profile({ user, setMessage, setGameLoading }) {
   const [profileData, setProfileData] = useState(null);
   const navigate = useNavigate();
 
@@ -17,6 +17,7 @@ export default function Profile({ user, setMessage }) {
 
     async function getProfile() {
       try {
+        setGameLoading(true);
         const token = await user.getIdToken();
 
         const res = await axios.get("http://localhost:5555/api/profile", {
@@ -30,11 +31,32 @@ export default function Profile({ user, setMessage }) {
         }
       } catch (error) {
         console.error("Error fetching profile:", error);
+      } finally {
+        setGameLoading(false);
       }
     }
 
     getProfile();
   }, [user]);
+
+  function formatTime(ms) {
+    const totalSeconds = Math.floor(ms / 1000);
+    const milli = ms % 1000;
+
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    let result = "";
+
+    if (hours > 0) result += `${hours}h `;
+    if (minutes > 0) result += `${minutes}m `;
+    if (seconds > 0 || result === "") result += `${seconds}s `;
+
+    result += `${milli}ms`;
+
+    return result.trim();
+  }
 
   if (!profileData) return <div>Loading...</div>;
 
@@ -47,7 +69,7 @@ export default function Profile({ user, setMessage }) {
             bg-gradient-to-r from-cyan-400 to-purple-500 
             bg-clip-text text-transparent"
         >
-          Player Profile
+          Profile
         </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -92,7 +114,7 @@ export default function Profile({ user, setMessage }) {
               <div className="bg-slate-800 p-4 rounded-xl">
                 <p className="text-gray-400 text-xs">Avg Time</p>
                 <p className="text-lg font-bold text-cyan-400">
-                  {profileData.avgTime}
+                  {formatTime(profileData.avgTime)}
                 </p>
               </div>
 
@@ -162,7 +184,7 @@ export default function Profile({ user, setMessage }) {
 
                       <p>
                         <span className="text-gray-400">Time:</span>{" "}
-                        {item.timeTaken} ms
+                        {formatTime(item.timeTaken)}
                       </p>
 
                       <p>

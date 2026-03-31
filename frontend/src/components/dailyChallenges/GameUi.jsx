@@ -9,6 +9,9 @@ import Rules from "./Rules";
 import ChallengeCompleteModal from "../modals/ChallengeCompleteModal";
 import LeaderBoardPromptModal from "../modals/LeaderboardPromptModal";
 import axios from "axios";
+import MemoryFlash from "../game/MemoryFlash";
+import FlipCard from "../game/FlipCard";
+import GuessNumber from "../game/GuessNumber";
 
 const GUEST_USER_ID = 808;
 
@@ -40,7 +43,7 @@ export default function GameUI({ setMessage, user }) {
       return setMessage("Your daily attempt is over!");
     }
     setScreen(TodayPuzzle[puzzleNo].name);
-    start();
+    // start();
   }
 
   async function checkScore() {
@@ -72,7 +75,7 @@ export default function GameUI({ setMessage, user }) {
 
     if (puzzleNo + 1 === TodayPuzzle.length) {
       setScreen("challengeComplete");
-      updateDailyScore();
+      await updateDailyScore();
       return;
     }
     setScreen("modalSuccess");
@@ -87,7 +90,6 @@ export default function GameUI({ setMessage, user }) {
   async function onGiveUp() {
     pause();
     let res = await getUser(GUEST_USER_ID);
-
     res.attempted = true;
     res.daily_puzzle_data.daily_puzzle_id = DailyPuzzle.daily_puzzle_id;
     let puzzle_info = {
@@ -108,7 +110,7 @@ export default function GameUI({ setMessage, user }) {
     let userPuzzleData = await getUser(GUEST_USER_ID);
     setScoreData(userPuzzleData);
     setScreen("challengeComplete");
-    updateDailyScore();
+    await updateDailyScore();
     return;
   }
 
@@ -245,6 +247,27 @@ export default function GameUI({ setMessage, user }) {
                   puzzle={TodayPuzzle[puzzleNo]}
                 />
               )}
+
+              {screen === "puzzle3" && (
+                <MemoryFlash
+                  options={{ start, pause, checkScore }}
+                  puzzle={TodayPuzzle[puzzleNo]}
+                />
+              )}
+
+              {screen === "puzzle4" && (
+                <FlipCard
+                  options={{ start, pause, checkScore }}
+                  puzzle={TodayPuzzle[puzzleNo]}
+                />
+              )}
+
+              {screen === "puzzle5" && (
+                <GuessNumber
+                  options={{ start, pause, checkScore, onGiveUp }}
+                  puzzle={TodayPuzzle[puzzleNo]}
+                />
+              )}
             </div>
           </div>
 
@@ -287,36 +310,67 @@ export default function GameUI({ setMessage, user }) {
                   How to solve?
                 </h2>
 
-                <div className="text-gray-300 space-y-2 text-sm">
+                <div className="text-gray-300 space-y-2 text-sm leading-relaxed">
                   {screen === "puzzle1" && (
                     <>
-                      {" "}
-                      Solve the number grid without repeating values in rows and
-                      columns.
+                      🧩 <b>Number Matrix</b>
+                      <br />
+                      <br />
+                      1. Fill the grid so that each number appears only once in
+                      every row and column.
+                      <br />
+                      <br />
+                      2. Avoid duplicates and complete all cells correctly.
                     </>
                   )}
 
                   {screen === "puzzle2" && (
                     <>
-                      {" "}
-                      Identify the correct visual or logical pattern from given
-                      options.
+                      🎯 <b>Pattern Match</b>
+                      <br />
+                      <br />
+                      1. Observe the given pattern carefully.
+                      <br />
+                      2. Select the correct option that logically completes or
+                      matches the pattern.
                     </>
                   )}
 
                   {screen === "puzzle3" && (
                     <>
-                      {" "}
-                      Find the next value in a mathematical or logical sequence.
+                      🧠 <b>Memory Flash</b>
+                      <br />
+                      <br />
+                      1. Memorize the grid shown for a few seconds.
+                      <br />
+                      2. After it disappears, recreate the exact pattern from
+                      memory.
                     </>
                   )}
 
                   {screen === "puzzle4" && (
-                    <> Use logical clues to correctly fill the grid.</>
+                    <>
+                      🃏 <b>Flip Card</b>
+                      <br />
+                      <br />
+                      1. Flip cards to find matching pairs.
+                      <br />
+                      <br />
+                      2. Match all pairs using memory with the least mistakes.
+                    </>
                   )}
 
                   {screen === "puzzle5" && (
-                    <> Solve logic gate or truth-table based puzzles.</>
+                    <>
+                      🔍 <b>Find the Unique Number</b>
+                      <br />
+                      <br />
+                      1. All numbers appear twice except one.
+                      <br />
+                      <br />
+                      2. Identify and select the number that appears only once.
+                      <br />⚠ Only one attempt is allowed.
+                    </>
                   )}
                 </div>
               </div>

@@ -12,3 +12,15 @@
 body {
   @apply bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white;
 }
+
+.perspective {
+  perspective: 1000px;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}

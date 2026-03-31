@@ -1,9 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Message from "../Message";
 
 export default function NumberMatrix({ options, puzzle }) {
   let [userMat, setUserMat] = useState(puzzle.mat);
   let [message, setMessage] = useState("");
+
+  useEffect(() => {
+    options.start();
+  }, []);
 
   const handlePuzzleChange = (rowIndex, colIndex, value) => {
     let temp = userMat.map((row) => [...row]);

@@ -3,13 +3,14 @@ import { auth } from "../config/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
 
-export default function Login({ setMessage }) {
+export default function Login({ setMessage, setGameLoading }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
 
   const handleAuth = async (e) => {
     e.preventDefault();
+    setGameLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
       setMessage("Login Successful!");
@@ -18,6 +19,8 @@ export default function Login({ setMessage }) {
       setMessage("User Does't Exist!");
       navigate("/register");
       console.log("Login Error = ", err);
+    } finally {
+      setGameLoading(false);
     }
   };
 
@@ -39,13 +42,6 @@ export default function Login({ setMessage }) {
           <h2 className="text-2xl font-bold tracking-wide bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
             Player Login
           </h2>
-
-          <button
-            onClick={() => setScreen("Home")}
-            className="text-gray-400 hover:text-cyan-400 text-xl transition duration-200"
-          >
-            ✕
-          </button>
         </div>
 
         {/* Form */}

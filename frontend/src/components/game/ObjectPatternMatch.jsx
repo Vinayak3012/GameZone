@@ -10,6 +10,7 @@ export default function ObjectPatternMatch({ options, puzzle }) {
   let [message, setMessage] = useState("");
 
   useEffect(() => {
+    options.start();
     if (puzzle.pattern[0] == "orange") {
       setColorI(true);
     } else {

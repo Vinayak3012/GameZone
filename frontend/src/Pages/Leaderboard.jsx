@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
-export default function Leaderboard({ setMessage, user }) {
+export default function Leaderboard({ setMessage, user, setGameLoading }) {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("daily");
   const [page, setPage] = useState(1);
@@ -35,11 +35,12 @@ export default function Leaderboard({ setMessage, user }) {
     }
 
     async function fetchData() {
+      setGameLoading(true);
       try {
         const token = await user.getIdToken();
 
         const res = await axios.get(
-          `http://localhost:5555/api/leaderboards/${activeTab}?page=${page}&limit=10`,
+          `http://localhost:5555/api/leaderboards/${activeTab}?page=${page}&limit=5`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -65,6 +66,8 @@ export default function Leaderboard({ setMessage, user }) {
         }
       } catch (err) {
         setMessage("Failed to load leaderboard");
+      } finally {
+        setGameLoading(false);
       }
     }
 

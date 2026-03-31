@@ -6,46 +6,55 @@ import axios from "axios";
 
 import { addUser, getUser, updateUser, deleteUser } from "../config/idb";
 import { DailyPuzzle } from "../utils/dailyFivePuzzleGenerator";
-import Leaderboard from "./Leaderboard";
 
 const GUEST_USER_ID = 808;
 
-export default function Home({ user,auth, setMessage }) {
-  let [screen, setScreen] = useState("Game");
-
+export default function Home({ user, auth, setMessage, setGameLoading }) {
   useEffect(() => {
-    updateStreakCount();
-    sendSyncData();
-    async function generateData() {
-      const date = new Date();
-      const formattedDate = date.toISOString().split("T")[0];
-      const userDB = await getUser(GUEST_USER_ID);
+    async function init() {
+      setGameLoading(true);
+      try {
+        const date = new Date();
+        const formattedDate = date.toISOString().split("T")[0];
+        const userDB = await getUser(GUEST_USER_ID);
 
-      if (!userDB) {
-        await addUser({
-          id: GUEST_USER_ID,
-          name: "GUEST",
-          attempted: false,
-          isStreakAdded: false,
-          date: formattedDate,
-          daily_puzzle_data: {
-            puzzle_info: [],
-          },
-        });
-      } else {
-        if (userDB.date !== formattedDate) {
-          userDB.date = formattedDate;
-          userDB.isStreakAdded = false;
-          ((userDB.attempted = false),
-            (userDB.daily_puzzle_data = {
+        if (!userDB) {
+          await addUser({
+            id: GUEST_USER_ID,
+            name: "GUEST",
+            attempted: false,
+            isStreakAdded: false,
+            date: formattedDate,
+            daily_puzzle_data: {
               puzzle_info: [],
-            }),
-            await updateUser(userDB));
-          console.log("i update user");
+            },
+          });
+        } else {
+          if (userDB.date !== formattedDate) {
+            userDB.date = formattedDate;
+            userDB.isStreakAdded = false;
+            userDB.attempted = false;
+            userDB.daily_puzzle_data = {
+              puzzle_info: [],
+            };
+
+            await updateUser(userDB);
+            console.log("user updated");
+          }
         }
+
+        if (user) {
+          await updateStreakCount();
+          await sendSyncData();
+        }
+      } catch (err) {
+        console.log("Init error:", err);
+      } finally {
+        setGameLoading(false);
       }
     }
-    generateData();
+
+    init();
   }, [user]);
 
   async function updateStreakCount() {
@@ -87,12 +96,11 @@ export default function Home({ user,auth, setMessage }) {
 
   async function sendSyncData() {
     const userIDB = await getUser(GUEST_USER_ID);
-
     if (
       userIDB.daily_puzzle_data.puzzle_info.length !== 0 &&
       userIDB.attempted
     ) {
-      updateDailyScore();
+      await updateDailyScore();
       console.log("data forwarded");
     } else {
       console.log("NO data to sent");
@@ -191,23 +199,10 @@ export default function Home({ user,auth, setMessage }) {
 
       {/* Content Wrapper */}
       <div className="relative z-10 pt-22 px-6">
-        {screen == "Game" && (
-          <div className="mx-auto">
-            {/* Game */}
-            <GameUI setMessage={setMessage} user={user} />
-          </div>
-        )}
-
-        {screen == "Leaderboard" && (
-          <div className="mx-auto">
-            {/* Game */}
-            <Leaderboard
-              setMessage={setMessage}
-              user={user}
-              setScreen={setScreen}
-            />
-          </div>
-        )}
+        <div className="mx-auto">
+          {/* Game */}
+          <GameUI setMessage={setMessage} user={user} />
+        </div>
       </div>
     </div>
   );
