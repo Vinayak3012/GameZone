@@ -10,7 +10,7 @@ function getRandomBetween(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-export function generateCardPuzzle(level) {
+function generateCardPuzzle(level) {
   let puzzle = { level: DIFFICULTY[level] };
   let grid = [];
   let size = getRandomBetween(SIZE_MIN[level], SIZE_MAX[level]);
@@ -43,3 +43,5 @@ function mixGrid(grid) {
     grid[random] = temp;
   }
 }
+
+module.exports = { generateCardPuzzle };

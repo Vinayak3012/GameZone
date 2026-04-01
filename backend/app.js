@@ -10,6 +10,7 @@ const ExpressError = require("./utils/expressError");
 //routes
 const userRoutes = require("./routes/user");
 const leaderboardRoutes = require("./routes/leaderboard");
+const dailyChallengeRoutes = require("./routes/dailyChallenge");
 
 let corsOption = {
   origin: "http://localhost:5173", // Allow only requests from this origin
@@ -23,6 +24,7 @@ app.use(express.json());
 
 app.use("/api/", userRoutes);
 app.use("/api/leaderboards/", leaderboardRoutes);
+app.use("/api/daily-challenges/", dailyChallengeRoutes);
 
 app.use((req, res, next) => {
   return next(new ExpressError(404, "Route Not Found!"));

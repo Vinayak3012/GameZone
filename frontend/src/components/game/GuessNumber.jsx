@@ -1,6 +1,11 @@
 import { useState, useEffect } from "react";
 import Message from "../Message";
 import CircularTimer from "../CircularTimer";
+import CryptoJS from "crypto-js";
+
+function hashAnswer(answer) {
+  return CryptoJS.SHA256(answer.toString()).toString();
+}
 
 export default function GuessNumber({ options, puzzle }) {
   const [message, setMessage] = useState("");
@@ -9,12 +14,12 @@ export default function GuessNumber({ options, puzzle }) {
   const [timeLeft, setTimeLeft] = useState(7);
 
   useEffect(() => {
-    options.pause();
+    queueMicrotask(() => options.pause());
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
           clearInterval(interval);
-          options.start();
+          queueMicrotask(() => options.start());
           setShowPuzzle(false);
           return 0;
         }
@@ -26,7 +31,7 @@ export default function GuessNumber({ options, puzzle }) {
   }, []);
 
   const onLock = () => {
-    if (Number(answer) !== puzzle.ans) {
+    if (hashAnswer(Number(answer)) !== puzzle.ans) {
       setMessage("Wrong Answer!");
       return options.onGiveUp();
     } else {

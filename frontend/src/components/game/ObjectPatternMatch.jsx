@@ -1,7 +1,11 @@
-import { generatePatternPuzzle } from "../../utils/game/ObjectPatternMatch";
 import ImgBox from "./ImgBox";
 import { useState, useEffect } from "react";
 import Message from "../Message";
+import CryptoJS from "crypto-js";
+
+function hashAnswer(answer) {
+  return CryptoJS.SHA256(answer.toString()).toString();
+}
 
 export default function ObjectPatternMatch({ options, puzzle }) {
   let [userMat, setUserMat] = useState(puzzle.mat);
@@ -38,12 +42,11 @@ export default function ObjectPatternMatch({ options, puzzle }) {
       }
     }
 
-    for (let i = 0; i < puzzle.mat.length; i++) {
-      if (userMat[i] !== puzzle.ans[i]) {
-        options.start();
-        return setMessage("Answer Is Wrong!");
-      }
+    if (hashAnswer(userMat) !== puzzle.ans) {
+      options.start();
+      return setMessage("Answer Is Wrong!");
     }
+    
     options.checkScore();
   }
 

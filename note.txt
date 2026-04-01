@@ -14,6 +14,9 @@ New concept
     }  
 
 3. all hook dependency will work on changing reference    
+4. ❌ What this error means (simple)
+“Cannot update a component (GameUI) while rendering a different component (FlipCard)”
+👉 You are calling setState (or updating parent state) during render phase
 
 
 
@@ -27,20 +30,16 @@ New concept
 7. PROPER BACKEND API WITH STANDARD AND LEADERBOARDS
 8. pagination leaderboard
 9. streak update when user play dailyChallenge & set new schema for user
+10. login and signup using google
+11. daily seed puzzle generator with ai for something and store all puzzle
+12. hash answers
 
 
 next task->
-1-04-2026
-1. login and signup using google  --done
-2. loading gameUI
-3. daily seed puzzle generator with ai for something and store all puzzle
-
-
-2.hash answers
-3.improve UI AND UX GOOD BY CLAUDE.. icon and nice ui
-4. caching leaderboard
-5. games for users seperate
-6. show other profile by hover in leaderboard
+1. improve UI AND UX GOOD BY CLAUDE.. icon and nice ui
+2. caching leaderboard
+3. games for users seperate
+4. show other profile by hover in leaderboard
 
 NOTE->
 1. handle last_played timestamp

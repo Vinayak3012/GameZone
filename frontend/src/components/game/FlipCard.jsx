@@ -13,12 +13,12 @@ export default function FlipCard({ options, puzzle }) {
   const [timeLeft, setTimeLeft] = useState(5);
 
   useEffect(() => {
-    options.pause();
+    queueMicrotask(() => options.pause());
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
           clearInterval(interval);
-          options.start();
+          queueMicrotask(() => options.start());
           setShowPuzzle(false);
           return 0;
         }

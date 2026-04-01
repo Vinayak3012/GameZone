@@ -1,5 +1,10 @@
 import { useState, useEffect } from "react";
 import Message from "../Message";
+import CryptoJS from "crypto-js";
+
+function hashAnswer(answer) {
+  return CryptoJS.SHA256(answer.toString()).toString();
+}
 
 export default function NumberMatrix({ options, puzzle }) {
   let [userMat, setUserMat] = useState(puzzle.mat);
@@ -32,14 +37,11 @@ export default function NumberMatrix({ options, puzzle }) {
     }
 
     //check answer
-    for (let i = 0; i < userMat.length; i++) {
-      for (let j = 0; j < userMat.length; j++) {
-        if (userMat[i][j] !== puzzle.ans[i][j]) {
-          options.start();
-          return setMessage("Answer is wrong!");
-        }
-      }
+    if (hashAnswer(userMat) !== puzzle.ans) {
+      options.start();
+      return setMessage("Answer Is Wrong!");
     }
+
     options.checkScore();
   }
 

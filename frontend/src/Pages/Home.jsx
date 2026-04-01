@@ -5,11 +5,12 @@ import axios from "axios";
 // console.log(token);
 
 import { addUser, getUser, updateUser, deleteUser } from "../config/idb";
-import { DailyPuzzle } from "../utils/dailyFivePuzzleGenerator";
 
 const GUEST_USER_ID = 808;
 
 export default function Home({ user, auth, setMessage, setGameLoading }) {
+  let [DailyPuzzle, setDailyPuzzle] = useState(null);
+
   useEffect(() => {
     async function init() {
       setGameLoading(true);
@@ -42,6 +43,8 @@ export default function Home({ user, auth, setMessage, setGameLoading }) {
             console.log("user updated");
           }
         }
+        //fetch daily puzzle data from backend
+        await fetchData();
 
         if (user) {
           await updateStreakCount();
@@ -54,6 +57,20 @@ export default function Home({ user, auth, setMessage, setGameLoading }) {
       }
     }
 
+    const fetchData = async () => {
+      try {
+        const res = await axios.get(
+          `http://localhost:5555/api/daily-challenges/generate`,
+        );
+
+        if (res.data.status === "success") {
+          setDailyPuzzle(res.data.dailyPuzzleData);
+          console.log(res.data.dailyPuzzleData);
+        }
+      } catch (err) {
+        setMessage("Failed to load leaderboard");
+      }
+    };
     init();
   }, [user]);
 
@@ -201,7 +218,7 @@ export default function Home({ user, auth, setMessage, setGameLoading }) {
       <div className="relative z-10 pt-22 px-6">
         <div className="mx-auto">
           {/* Game */}
-          <GameUI setMessage={setMessage} user={user} />
+          <GameUI setMessage={setMessage} user={user} DailyPuzzle={DailyPuzzle} />
         </div>
       </div>
     </div>

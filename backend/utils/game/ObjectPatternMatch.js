@@ -2,7 +2,7 @@
 const directionPattern = ["left", "right", "top", "bottom"];
 const shapePattern = ["orange", "red", "blue", "green", "yellow"];
 const animalPattern = ["dog", "cat", "rat", "cow"];
-const flowerPattern = ["rose", "sunflower", "mogra","lotus"];
+const flowerPattern = ["rose", "sunflower", "mogra", "lotus"];
 const PATTERNS = [directionPattern, shapePattern, animalPattern, flowerPattern];
 //CONSTRAINTS
 const DIFFICULTY = ["easy", "medium", "hard"];
@@ -20,8 +20,7 @@ function getRandomNumber(max) {
 function getRandomBetween(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
-
-export function generatePatternPuzzle(level) {
+function generatePatternPuzzle(level) {
   let puzzle = { level: DIFFICULTY[level] };
   let pattern = [];
   let num = getRandomNumber(PATTERNS.length);
@@ -64,4 +63,4 @@ function addBlank(pattern, count) {
   }
 }
 
-// generatePatternPuzzle(0);
+module.exports = { generatePatternPuzzle };

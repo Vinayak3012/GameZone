@@ -23,12 +23,12 @@ export default function MemoryFlash({ options, puzzle }) {
 
   // ⏱ show pattern for 5 sec
   useEffect(() => {
-    options.pause();
+    queueMicrotask(() => options.pause());
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
           clearInterval(interval);
-          options.start();
+          queueMicrotask(() => options.start());
           setShowPuzzle(false);
           return 0;
         }

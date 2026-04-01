@@ -12,7 +12,7 @@ function getRandomBetween(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-export function generatePuzzleNumber(level) {
+function generatePuzzleNumber(level) {
   let puzzle = { level: DIFFICULTY[level] };
   let size = getRandomBetween(GRID_MIN[level], GRID_MAX[level]);
   let countRow = getRandomBetween(SWIFT_ROW_MIN[level], SWIFT_ROW_MAX[level]);
@@ -73,4 +73,4 @@ function makePuzzle(grid, n, size) {
   }
 }
 
-// generatePuzzleNumber(1);
+module.exports = { generatePuzzleNumber };

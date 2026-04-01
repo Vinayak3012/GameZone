@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useStopwatch } from "react-timer-hook";
 import { getUser, updateUser } from "../../config/idb";
-import { DailyPuzzle } from "../../utils/dailyFivePuzzleGenerator";
 import PuzzleResultModal from "../modals/PuzzleResultModal";
 import NumberMatrix from "../game/NumberMatrix";
 import ObjectPatternMatch from "../game/ObjectPatternMatch";
@@ -17,9 +16,7 @@ const GUEST_USER_ID = 808;
 
 //after some time reset the time please fix it today
 
-const TodayPuzzle = DailyPuzzle.puzzles;
-
-export default function GameUI({ setMessage, user }) {
+export default function GameUI({ setMessage, user, DailyPuzzle }) {
   const {
     totalSeconds,
     milliseconds,
@@ -36,6 +33,9 @@ export default function GameUI({ setMessage, user }) {
   let [scoreData, setScoreData] = useState(null);
   let [puzzleNo, setPuzzleNo] = useState(0);
   let [screen, setScreen] = useState("rules");
+
+  //IMP
+  const TodayPuzzle = DailyPuzzle?.puzzles;
 
   async function onStartPuzzle() {
     let res = await getUser(GUEST_USER_ID);

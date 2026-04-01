@@ -10,7 +10,7 @@ function getRandomBetween(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-export function generateGuessNumber(level) {
+function generateGuessNumber(level) {
   let puzzle = { level: DIFFICULTY[level] };
   let size = getRandomBetween(GRID_MIN[level], GRID_MAX[level]);
   let grid = [];
@@ -50,4 +50,4 @@ function removeElement(grid) {
   return temp;
 }
 
-generateGuessNumber(2);
+module.exports = { generateGuessNumber };
