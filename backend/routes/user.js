@@ -13,13 +13,26 @@ Router.post(
   wrapAsync(async (req, res) => {
     const user = req.user;
     const userRecord = await admin.auth().getUser(user.uid);
-    await pool.query(
-      "INSERT INTO users(firebase_uid, username) VALUES ($1, $2)",
-      [user.uid, userRecord.displayName],
+
+    let result = await pool.query(
+      "SELECT * FROM USERS WHERE firebase_uid=($1)",
+      [user.uid],
     );
+
+    if (result.rows.length === 0) {
+      await pool.query(
+        "INSERT INTO users(firebase_uid, username) VALUES ($1, $2)",
+        [user.uid, userRecord.displayName],
+      );
+    } else {
+      return res
+        .status(201)
+        .json({ status: "failure", message: "User Registered Successfully!" });
+    }
+
     return res
       .status(201)
-      .json({ status: "success", message: "User Registered Successfully!" });
+      .json({ status: "success", message: "User Already Registered!" });
   }),
 );
 
@@ -206,11 +219,19 @@ Router.get("/profile", verifyUser, async (req, res) => {
   let user = await pool.query("SELECT * FROM users WHERE firebase_uid = ($1)", [
     req.user.uid,
   ]);
+
   // let user = await pool.query("SELECT id,username FROM users WHERE id=1");
   let userDailyChallengeInfo = await pool.query(
     "SELECT play_date,puzzle_id,score,time_taken,is_fully_completed FROM daily_challenge_scores WHERE user_id=($1)",
     [user.rows[0].id],
   );
+
+  if (userDailyChallengeInfo.rows.length === 0) {
+    res.status(200).json({
+      status: "failure",
+      message: "You have to  play at least one Daily Challenge",
+    });
+  }
 
   //high level
   // let totalPuzzleCount = await pool.query(

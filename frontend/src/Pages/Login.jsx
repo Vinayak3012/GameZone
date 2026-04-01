@@ -1,26 +1,102 @@
 import { useState } from "react";
-import { auth } from "../config/firebase";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth, provider } from "../config/firebase";
+import {
+  signInWithEmailAndPassword,
+  sendEmailVerification,
+  signInWithPopup,
+} from "firebase/auth";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 export default function Login({ setMessage, setGameLoading }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showVerification, setShowVerification] = useState(false);
   const navigate = useNavigate();
 
   const handleAuth = async (e) => {
     e.preventDefault();
     setGameLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      setMessage("Login Successful!");
-      navigate("/");
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password,
+      );
+      const user = userCredential.user;
+      await user.reload();
+      // check verification
+      if (!user.emailVerified) {
+        setMessage("Please verify your email first!");
+        setShowVerification(true);
+        return;
+      } else {
+        return navigate("/");
+      }
     } catch (err) {
       setMessage("User Does't Exist!");
       navigate("/register");
       console.log("Login Error = ", err);
     } finally {
       setGameLoading(false);
+    }
+  };
+
+  const resendVerification = async () => {
+    const user = auth.currentUser;
+    if (!user) {
+      setMessage("No user found. Please login again.");
+      return;
+    }
+    await user.reload();
+    // Check if already verified
+    if (user.emailVerified) {
+      setMessage("Your email is already verified");
+      setShowVerification(false);
+      return;
+    }
+    try {
+      await sendEmailVerification(user);
+      setMessage("Verification email sent again! and login again");
+    } catch (err) {
+      console.log(err.message);
+      setMessage("Error sending email. Try again later.");
+    }
+    setShowVerification(false);
+  };
+
+  const signInWithGoogle = async () => {
+    console.log("click");
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+      const token = await user.getIdToken(true);
+      await handleRegisterUser(token);
+    } catch (err) {
+      console.log(err.message);
+    }
+  };
+
+  const handleRegisterUser = async (token) => {
+    try {
+      let res = await axios.post(
+        "http://localhost:5555/api/register",
+        {},
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+      if (res.data.status === "success") {
+        setMessage(res.data.message);
+        setMessage("Redirect to home page");
+        navigate("/");
+      }
+      if (res.data.status === "failure") {
+        setMessage("Redirect to home page");
+        navigate("/");
+      }
+    } catch (err) {
+      console.log("User Registering error", err);
     }
   };
 
@@ -86,6 +162,18 @@ export default function Login({ setMessage, setGameLoading }) {
           </button>
         </form>
 
+        {showVerification && (
+          <button
+            onClick={resendVerification}
+            className="w-full py-3 rounded-xl font-semibold text-lg
+        bg-gradient-to-r from-cyan-500 to-purple-600
+        hover:scale-105 hover:shadow-[0_0_25px_rgba(139,92,246,0.6)]
+        transition-all duration-300"
+          >
+            Resend Email Verification
+          </button>
+        )}
+
         <p
           onClick={() => navigate("/register")}
           className="text-sm text-center text-blue-600 cursor-pointer hover:underline"
@@ -99,6 +187,16 @@ export default function Login({ setMessage, setGameLoading }) {
           OR
           <div className="flex-1 h-px bg-slate-700"></div>
         </div>
+
+        <button
+          onClick={signInWithGoogle}
+          className="w-full py-3 rounded-xl font-semibold text-lg
+        bg-gradient-to-r from-purple-500 to-cyan-500
+        hover:scale-105 hover:shadow-[0_0_25px_rgba(0,255,255,0.6)]
+        transition-all duration-300"
+        >
+          Continue with Google
+        </button>
 
         {/* Guest Mode */}
         <button

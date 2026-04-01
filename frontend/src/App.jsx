@@ -28,16 +28,23 @@ function App() {
   let [user, loading, error] = useAuthState(auth);
 
   useEffect(() => {
-    if (loading) {
-      return;
-    }
-    if (!user) {
-      navigate("/login");
-      setMessage("Please Login To Forward");
-    } else {
+    const checkUser = async () => {
+      if (loading) return;
+      if (!user) {
+        navigate("/login");
+        return;
+      }
+      await user.reload(); 
+      if (!user.emailVerified) {
+        navigate("/login");
+        setMessage("Please verify your email first");
+        return;
+      }
       navigate("/");
-    }
-  }, [auth, loading, user]);
+    };
+
+    checkUser();
+  }, [loading, user]);
 
   // console.log(user);
   const handleLogout = async () => {

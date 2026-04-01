@@ -29,14 +29,23 @@ New concept
 9. streak update when user play dailyChallenge & set new schema for user
 
 
+next task->
+1-04-2026
+1. login and signup using google  --done
+2. loading gameUI
+3. daily seed puzzle generator with ai for something and store all puzzle
 
-imp _> 10. profile & score data
 
-TO DO->
+2.hash answers
+3.improve UI AND UX GOOD BY CLAUDE.. icon and nice ui
+4. caching leaderboard
+5. games for users seperate
+6. show other profile by hover in leaderboard
+
+NOTE->
 1. handle last_played timestamp
-2. improve 
-3. caching leaderboard
-4. if user start challenge and then back
+
+
 
 
 

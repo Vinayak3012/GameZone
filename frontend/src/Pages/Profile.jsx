@@ -29,6 +29,10 @@ export default function Profile({ user, setMessage, setGameLoading }) {
         if (res.data.status === "success") {
           setProfileData(res.data.profile);
         }
+        if (res.data.status === "failure") {
+          setMessage(res.data.message);
+          navigate("/");
+        }
       } catch (error) {
         console.error("Error fetching profile:", error);
       } finally {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { auth } from "../config/firebase";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 import {
   createUserWithEmailAndPassword,
@@ -26,8 +26,10 @@ export default function SignIn({ setMessage, setGameLoading }) {
       );
 
       const user = userCredential.user;
-      const uniqueName = `${username}_${Math.random().toString(36).slice(2, 6)}`;
+      await sendEmailVerification(user);
+      setMessage("Verification email sent! Please check your inbox.");
 
+      const uniqueName = `${username}_${Math.random().toString(36).slice(2, 6)}`;
       await updateProfile(user, {
         displayName: uniqueName,
       });
@@ -53,7 +55,7 @@ export default function SignIn({ setMessage, setGameLoading }) {
       );
       if (res.data.status === "success") {
         setMessage(res.data.message);
-        navigate("/");
+        navigate("/login");
       } else {
         setMessage(res.data.message);
         navigate("/login");
