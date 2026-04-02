@@ -15,11 +15,11 @@ function getRandomNumber(max) {
 }
 
 function getDailyPuzzle() {
-  const puzzle1 = generatePuzzleNumber(getRandomNumber(1));
-  const puzzle2 = generatePatternPuzzle(getRandomNumber(1));
-  const puzzle3 = generatePuzzleMemory(getRandomNumber(1));
-  const puzzle4 = generateCardPuzzle(getRandomNumber(1));
-  const puzzle5 = generateGuessNumber(getRandomNumber(1));
+  const puzzle1 = generatePuzzleNumber(getRandomNumber(2));
+  const puzzle2 = generatePatternPuzzle(getRandomNumber(2));
+  const puzzle3 = generatePuzzleMemory(getRandomNumber(2));
+  const puzzle4 = generateCardPuzzle(getRandomNumber(2));
+  const puzzle5 = generateGuessNumber(getRandomNumber(2));
 
   const DailyPuzzle = {
     puzzles: [

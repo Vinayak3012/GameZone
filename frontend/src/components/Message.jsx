@@ -1,22 +1,45 @@
-export default function Message({ message, setMessage }) {
-  setTimeout(() => {
-    setMessage("");
-  }, 4000);
+import { useEffect } from "react";
+
+export default function Message({ message, setMessage, status = "success" }) {
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => {
+      setMessage("");
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [message]);
+
+  // 🎯 Dynamic styles
+  const isSuccess = status === "success";
+
+  const bg = isSuccess
+    ? "bg-green-500/10 border-green-500/30"
+    : "bg-red-500/10 border-red-500/30";
+
+  const text = isSuccess ? "text-green-300" : "text-red-300";
+
+  const icon = isSuccess ? "✔" : "✖";
+
   return (
-    <div className="fixed top-20 left-150 z-[300]">
-      <div className="min-w-[280px] max-w-md bg-white border border-gray-200 shadow-lg rounded-xl px-4 py-3 flex items-start gap-3">
+    <div className="fixed bottom-10 right-10 z-[9999] animate-slideIn">
+      <div
+        className={`min-w-[300px] max-w-md 
+        backdrop-blur-lg border rounded-xl px-4 py-3 
+        flex items-start gap-3 shadow-lg ${bg}`}
+      >
         {/* Icon */}
-        <div className="mt-1 text-blue-600">✔</div>
+        <div className={`mt-1 font-bold ${text}`}>{icon}</div>
 
         {/* Message */}
         <div className="flex-1">
-          <p className="text-sm font-medium text-gray-800">{message}</p>
+          <p className={`text-sm font-medium ${text}`}>{message}</p>
         </div>
 
         {/* Close */}
         <button
           onClick={() => setMessage("")}
-          className="text-gray-400 hover:text-gray-700 text-sm"
+          className="text-gray-400 hover:text-white text-sm"
         >
           ✕
         </button>

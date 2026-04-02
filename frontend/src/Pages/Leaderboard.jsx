@@ -2,7 +2,12 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
-export default function Leaderboard({ setMessage, user, setGameLoading }) {
+export default function Leaderboard({
+  setMessage,
+  user,
+  setGameLoading,
+  setErrorMessage,
+}) {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("daily");
   const [page, setPage] = useState(1);
@@ -30,6 +35,7 @@ export default function Leaderboard({ setMessage, user, setGameLoading }) {
 
   useEffect(() => {
     if (!user) {
+      setErrorMessage("Please login to view the leaderboard");
       navigate("/login");
       return;
     }
@@ -65,7 +71,8 @@ export default function Leaderboard({ setMessage, user, setGameLoading }) {
           setPageMetaData(metaData);
         }
       } catch (err) {
-        setMessage("Failed to load leaderboard");
+        setErrorMessage("Failed to load leaderboard");
+        // console.error(err);
       } finally {
         setGameLoading(false);
       }

@@ -3,14 +3,18 @@ import Message from "../Message";
 import CircularTimer from "../CircularTimer";
 
 export default function FlipCard({ options, puzzle }) {
-  const [userMat, setUserMat] = useState(
-    puzzle.mat.map((el) => ({ mat: el, flip: false })),
-  );
+  const [userMat, setUserMat] = useState([]);
   const [flipCount, setFlipCount] = useState(1);
   const [previousIndex, setPreviousIndex] = useState(null);
   const [showPuzzle, setShowPuzzle] = useState(true);
   const [message, setMessage] = useState("");
   const [timeLeft, setTimeLeft] = useState(5);
+
+  useEffect(() => {
+    setUserMat(puzzle.mat.map((el) => ({ mat: el, flip: false })));
+    setShowPuzzle(true);
+    setTimeLeft(5);
+  }, [puzzle]);
 
   useEffect(() => {
     queueMicrotask(() => options.pause());
@@ -27,7 +31,7 @@ export default function FlipCard({ options, puzzle }) {
     }, 1000);
 
     return () => clearInterval(interval); // cleanup
-  }, []);
+  }, [puzzle]);
 
   const handleCardFlip = (index) => {
     if (index === previousIndex || userMat[index].flip) return;

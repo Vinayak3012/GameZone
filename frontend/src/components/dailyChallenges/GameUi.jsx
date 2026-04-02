@@ -16,7 +16,12 @@ const GUEST_USER_ID = 808;
 
 //after some time reset the time please fix it today
 
-export default function GameUI({ setMessage, user, DailyPuzzle }) {
+export default function GameUI({
+  setMessage,
+  user,
+  DailyPuzzle,
+  setErrorMessage,
+}) {
   const {
     totalSeconds,
     milliseconds,
@@ -40,10 +45,9 @@ export default function GameUI({ setMessage, user, DailyPuzzle }) {
   async function onStartPuzzle() {
     let res = await getUser(GUEST_USER_ID);
     if (res && res.attempted === true) {
-      return setMessage("Your daily attempt is over!");
+      return setErrorMessage("Your daily attempt is over!");
     }
     setScreen(TodayPuzzle[puzzleNo].name);
-    // start();
   }
 
   async function checkScore() {
@@ -184,10 +188,11 @@ export default function GameUI({ setMessage, user, DailyPuzzle }) {
           console.log(res.data.message);
         }
       } catch (err) {
-        console.log("Something went wrong", err);
+        setErrorMessage("Something went wrong while submitting your score!");
+        // console.log("Something went wrong", err);
       }
     } else {
-      console.log("Guest Mode ");
+      // console.log("Guest Mode ");
       setScreen("loginRecommend");
     }
   }

@@ -33,13 +33,21 @@ New concept
 10. login and signup using google
 11. daily seed puzzle generator with ai for something and store all puzzle
 12. hash answers
+13. games for users separate
+
+
+3-04-2026
+todo
+1. Caching Leaderboard & Improve sql query code !.. there are lots of request
+optional-> Background Task like update score
+2. messages in games
+3. show other profile stats by hover in leaderboard
 
 
 next task->
 1. improve UI AND UX GOOD BY CLAUDE.. icon and nice ui
-2. caching leaderboard
-3. games for users seperate
-4. show other profile by hover in leaderboard
+2. image compression and games images adding
+
 
 NOTE->
 1. handle last_played timestamp

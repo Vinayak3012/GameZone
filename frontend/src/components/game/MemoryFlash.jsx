@@ -3,11 +3,18 @@ import Message from "../Message";
 import CircularTimer from "../CircularTimer";
 
 export default function MemoryFlash({ options, puzzle }) {
-  const [puzzleMat] = useState(puzzle.ans);
-  const [userMat, setUserMat] = useState(puzzle.mat);
+  const [puzzleMat, setPuzzleMat] = useState([]);
+  const [userMat, setUserMat] = useState([]);
   const [showPuzzle, setShowPuzzle] = useState(true);
   const [message, setMessage] = useState("");
   const [timeLeft, setTimeLeft] = useState(10);
+
+  useEffect(() => {
+    setUserMat(puzzle.mat);
+    setPuzzleMat(puzzle.ans);
+    setShowPuzzle(true);
+    setTimeLeft(10);
+  }, [puzzle]);
 
   //  Color mapping (extend if needed)
   const colorMap = {
@@ -37,7 +44,7 @@ export default function MemoryFlash({ options, puzzle }) {
     }, 1000);
 
     return () => clearInterval(interval); // cleanup
-  }, []);
+  }, [puzzle]);
 
   function onSwitch(row, col, val) {
     let temp = userMat.map((r) => [...r]);
@@ -120,7 +127,7 @@ export default function MemoryFlash({ options, puzzle }) {
                   }
                 `}
               >
-                {showPuzzle ? col : col !== 0 ? col : ""}
+                {showPuzzle ? "" : ""}
               </div>
             );
           }),
@@ -136,7 +143,7 @@ export default function MemoryFlash({ options, puzzle }) {
             key={num}
             className={`w-8 h-8 rounded flex items-center justify-center text-sm font-bold text-white ${color}`}
           >
-            {num}
+            {""}
           </div>
         ))}
       </div>

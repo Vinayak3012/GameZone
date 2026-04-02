@@ -20,10 +20,12 @@ import { deleteUser } from "./config/idb";
 import Navbar from "./components/Navbar";
 import Leaderboard from "./Pages/Leaderboard";
 import Loading from "./components/Loader";
+import Games from "./Pages/Games";
 
 function App() {
   const navigate = useNavigate();
   let [message, setMessage] = useState("");
+  let [errorMessage, setErrorMessage] = useState("");
   let [gameLoading, setGameLoading] = useState(false);
   let [user, loading, error] = useAuthState(auth);
 
@@ -34,10 +36,10 @@ function App() {
         navigate("/login");
         return;
       }
-      await user.reload(); 
+      await user.reload();
       if (!user.emailVerified) {
         navigate("/login");
-        setMessage("Please verify your email first");
+        setErrorMessage("Please verify your email first");
         return;
       }
       navigate("/");
@@ -51,7 +53,7 @@ function App() {
     setGameLoading(true);
     await signOut(auth);
     await deleteUser(GUEST_USER_ID);
-    setMessage("Logged out successfully");
+    setMessage("Logged out Successfully");
     setGameLoading(false);
   };
 
@@ -59,6 +61,14 @@ function App() {
     <>
       <Navbar options={{ user, handleLogout }} />
       {message && <Message message={message} setMessage={setMessage} />}
+      {errorMessage && (
+        <Message
+          message={errorMessage}
+          setMessage={setErrorMessage}
+          status="error"
+        />
+      )}
+
       {gameLoading && <Loading />}
       <Routes>
         <Route
@@ -69,6 +79,7 @@ function App() {
               auth={auth}
               setMessage={setMessage}
               setGameLoading={setGameLoading}
+              setErrorMessage={setErrorMessage}
             />
           }
         />
@@ -79,19 +90,28 @@ function App() {
               user={user}
               setMessage={setMessage}
               setGameLoading={setGameLoading}
+              setErrorMessage={setErrorMessage}
             />
           }
         />
         <Route
           path="/login"
           element={
-            <Login setMessage={setMessage} setGameLoading={setGameLoading} />
+            <Login
+              setMessage={setMessage}
+              setGameLoading={setGameLoading}
+              setErrorMessage={setErrorMessage}
+            />
           }
         />
         <Route
           path="/register"
           element={
-            <SignIn setMessage={setMessage} setGameLoading={setGameLoading} />
+            <SignIn
+              setMessage={setMessage}
+              setGameLoading={setGameLoading}
+              setErrorMessage={setErrorMessage}
+            />
           }
         />
         <Route
@@ -101,9 +121,11 @@ function App() {
               user={user}
               setMessage={setMessage}
               setGameLoading={setGameLoading}
+              setErrorMessage={setErrorMessage}
             />
           }
         />
+        <Route path="/games" element={<Games />} />
       </Routes>
     </>
   );

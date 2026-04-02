@@ -19,6 +19,12 @@ export default function Navbar({ options }) {
         {/* Desktop Buttons */}
         <div className="hidden md:flex items-center gap-4">
           {/* Extra Button (Example: Dashboard) */}
+          <button
+            onClick={() => navigate("/games")}
+            className="px-5 py-2 rounded-lg bg-slate-800 border border-purple-500/40 hover:shadow-[0_0_12px_rgba(168,85,247,0.6)] transition-all duration-300"
+          >
+            Games
+          </button>
           {options.user && (
             <>
               <button

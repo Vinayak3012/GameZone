@@ -1,6 +1,6 @@
 const DIFFICULTY = ["easy", "medium", "hard"];
-const SIZE_MIN = [3, 5, 9];
-const SIZE_MAX = [4, 8, 12];
+const SIZE_MIN = [3, 7, 12];
+const SIZE_MAX = [6, 11, 16];
 
 function getRandomNumber(max) {
   return Math.floor(Math.random() * max);

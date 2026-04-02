@@ -8,7 +8,13 @@ import { addUser, getUser, updateUser, deleteUser } from "../config/idb";
 
 const GUEST_USER_ID = 808;
 
-export default function Home({ user, auth, setMessage, setGameLoading }) {
+export default function Home({
+  user,
+  auth,
+  setMessage,
+  setGameLoading,
+  setErrorMessage,
+}) {
   let [DailyPuzzle, setDailyPuzzle] = useState(null);
 
   useEffect(() => {
@@ -65,10 +71,10 @@ export default function Home({ user, auth, setMessage, setGameLoading }) {
 
         if (res.data.status === "success") {
           setDailyPuzzle(res.data.dailyPuzzleData);
-          console.log(res.data.dailyPuzzleData);
+          // console.log(res.data.dailyPuzzleData);
         }
       } catch (err) {
-        setMessage("Failed to load leaderboard");
+        setErrorMessage("Failed to load daily puzzle. Please try again later.");
       }
     };
     init();
@@ -101,13 +107,14 @@ export default function Home({ user, auth, setMessage, setGameLoading }) {
         if (res.data.status === "failure") {
           userIDB.isStreakAdded = true;
           await updateUser(userIDB);
-          console.log(res.data.message);
+          // console.log(res.data.message);
         }
       } else {
         console.log("streak already updated today");
       }
     } catch (err) {
-      console.log("streak update error", err);
+      setErrorMessage("Failed to update streak.");
+      // console.log("streak update error", err);
     }
   }
 
@@ -190,10 +197,11 @@ export default function Home({ user, auth, setMessage, setGameLoading }) {
           console.log(res.data.message);
         }
       } catch (err) {
-        console.log("Something went wrong", err);
+        setErrorMessage("Something went wrong while submitting your score!");
+        // console.log("Something went wrong", err);
       }
     } else {
-      console.log("Guest Mode ");
+      // console.log("Guest Mode ");
       setScreen("loginRecommend");
     }
   }
@@ -218,7 +226,12 @@ export default function Home({ user, auth, setMessage, setGameLoading }) {
       <div className="relative z-10 pt-22 px-6">
         <div className="mx-auto">
           {/* Game */}
-          <GameUI setMessage={setMessage} user={user} DailyPuzzle={DailyPuzzle} />
+          <GameUI
+            setMessage={setMessage}
+            user={user}
+            DailyPuzzle={DailyPuzzle}
+            setErrorMessage={setErrorMessage}
+          />
         </div>
       </div>
     </div>

@@ -7,12 +7,16 @@ function hashAnswer(answer) {
 }
 
 export default function NumberMatrix({ options, puzzle }) {
-  let [userMat, setUserMat] = useState(puzzle.mat);
+  let [userMat, setUserMat] = useState([]);
   let [message, setMessage] = useState("");
 
   useEffect(() => {
     options.start();
   }, []);
+
+  useEffect(() => {
+    setUserMat(puzzle.mat);
+  }, [puzzle]);
 
   const handlePuzzleChange = (rowIndex, colIndex, value) => {
     let temp = userMat.map((row) => [...row]);

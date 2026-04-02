@@ -5,13 +5,13 @@ import Heatmap from "../components/Heatmap";
 
 // import Heatmap from "../components/Heatmap"; // use later
 
-export default function Profile({ user, setMessage, setGameLoading }) {
+export default function Profile({ user, setMessage, setGameLoading, setErrorMessage }) {
   const [profileData, setProfileData] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!user) {
-      setMessage("Please Login To Forward");
+      setErrorMessage("Please Login To Forward");
       return navigate("/login");
     }
 
@@ -30,11 +30,13 @@ export default function Profile({ user, setMessage, setGameLoading }) {
           setProfileData(res.data.profile);
         }
         if (res.data.status === "failure") {
-          setMessage(res.data.message);
+          setErrorMessage(res.data.message);
           navigate("/");
         }
+
       } catch (error) {
-        console.error("Error fetching profile:", error);
+        // console.error("Error fetching profile:", error);
+        setErrorMessage("Error fetching profile. Try again later.");
       } finally {
         setGameLoading(false);
       }
@@ -61,6 +63,7 @@ export default function Profile({ user, setMessage, setGameLoading }) {
 
     return result.trim();
   }
+  console.log(profileData);
 
   if (!profileData) return <div>Loading...</div>;
 

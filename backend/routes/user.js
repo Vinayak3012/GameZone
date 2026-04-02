@@ -222,21 +222,21 @@ Router.get("/profile", verifyUser, async (req, res) => {
 
   // let user = await pool.query("SELECT id,username FROM users WHERE id=1");
   let userDailyChallengeInfo = await pool.query(
-    "SELECT play_date,puzzle_id,score,time_taken,is_fully_completed FROM daily_challenge_scores WHERE user_id=($1)",
+    "SELECT play_date,puzzle_id,score,time_taken,is_fully_completed FROM daily_challenge_scores WHERE user_id=($1) ORDER BY play_date DESC",
     [user.rows[0].id],
   );
 
   if (userDailyChallengeInfo.rows.length === 0) {
     res.status(200).json({
       status: "failure",
-      message: "You have to  play at least one Daily Challenge",
+      message: "You have to play at least one Daily Challenge",
     });
   }
 
   //high level
-  // let totalPuzzleCount = await pool.query(
-  //   "SELECT DISTINCT(COUNT(puzzle_id)) FROM daily_challenge_scores",
-  // );
+  let totalPuzzleCount = await pool.query(
+    "SELECT COUNT(daily_puzzle_id) FROM daily_challenges",
+  );
 
   let userStats = await pool.query(
     "SELECT total_points,avg_solve_time,puzzle_solve_count FROM user_stats_daily_challenges WHERE user_id=($1)",
@@ -245,7 +245,9 @@ Router.get("/profile", verifyUser, async (req, res) => {
 
   let activity = userDailyChallengeInfo.rows.map((el) => {
     return {
-      date: el.play_date,
+      date: el.play_date.toLocaleDateString("en-CA", {
+        timeZone: "Asia/Kolkata",
+      }), //postgres format date back to ISO format.. simpler way--> local (kolkata) date I changed when add daily score back to standard format... Problem: (daily score table) 03-04-2024 to (after fetching from db) 02-04-2024 20:30:00.000Z
       count: 1,
     };
   });
@@ -270,7 +272,7 @@ Router.get("/profile", verifyUser, async (req, res) => {
     avgTime: userStats.rows[0].avg_solve_time,
     puzzleSolvedCount: userStats.rows[0].puzzle_solve_count,
     activity: activity,
-    totalPuzzleCount: 5,
+    totalPuzzleCount: totalPuzzleCount.rows[0].count,
     lastPlayedPuzzleActivity: lastPlayedPuzzleActivity,
   };
 

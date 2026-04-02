@@ -8,10 +8,14 @@ function hashAnswer(answer) {
 }
 
 export default function ObjectPatternMatch({ options, puzzle }) {
-  let [userMat, setUserMat] = useState(puzzle.mat);
+  let [userMat, setUserMat] = useState([]);
   let [colorI, setColorI] = useState(false);
   let [otherI, setOtherI] = useState(false);
   let [message, setMessage] = useState("");
+
+  useEffect(() => {
+    setUserMat(puzzle.mat);
+  }, [puzzle]);
 
   useEffect(() => {
     options.start();
@@ -20,7 +24,7 @@ export default function ObjectPatternMatch({ options, puzzle }) {
     } else {
       setOtherI(true);
     }
-  }, []);
+  }, [puzzle]);
 
   function handleObjectChange(el, index) {
     let num = puzzle.pattern.indexOf(el);
@@ -46,7 +50,7 @@ export default function ObjectPatternMatch({ options, puzzle }) {
       options.start();
       return setMessage("Answer Is Wrong!");
     }
-    
+
     options.checkScore();
   }
 

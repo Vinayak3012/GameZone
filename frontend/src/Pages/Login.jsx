@@ -8,7 +8,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
-export default function Login({ setMessage, setGameLoading }) {
+export default function Login({ setMessage, setGameLoading, setErrorMessage }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showVerification, setShowVerification] = useState(false);
@@ -27,16 +27,16 @@ export default function Login({ setMessage, setGameLoading }) {
       await user.reload();
       // check verification
       if (!user.emailVerified) {
-        setMessage("Please verify your email first!");
+        setErrorMessage("Please verify your email first!");
         setShowVerification(true);
         return;
       } else {
         return navigate("/");
       }
     } catch (err) {
-      setMessage("User Does't Exist!");
+      setErrorMessage("User Does't Exist!");
       navigate("/register");
-      console.log("Login Error = ", err);
+      // console.log("Login Error = ", err);
     } finally {
       setGameLoading(false);
     }
@@ -45,7 +45,7 @@ export default function Login({ setMessage, setGameLoading }) {
   const resendVerification = async () => {
     const user = auth.currentUser;
     if (!user) {
-      setMessage("No user found. Please login again.");
+      setErrorMessage("No user found. Please login again.");
       return;
     }
     await user.reload();
@@ -57,23 +57,23 @@ export default function Login({ setMessage, setGameLoading }) {
     }
     try {
       await sendEmailVerification(user);
-      setMessage("Verification email sent again! and login again");
+      setMessage("Verification email sent again! Please check your inbox.");
     } catch (err) {
-      console.log(err.message);
-      setMessage("Error sending email. Try again later.");
+      // console.log(err.message);
+      setErrorMessage("Error sending email. Try again later.");
     }
     setShowVerification(false);
   };
 
   const signInWithGoogle = async () => {
-    console.log("click");
     try {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
       const token = await user.getIdToken(true);
       await handleRegisterUser(token);
     } catch (err) {
-      console.log(err.message);
+      // console.log(err.message);
+      setErrorMessage("Error signing in with Google. Try again later.");
     }
   };
 
@@ -88,7 +88,6 @@ export default function Login({ setMessage, setGameLoading }) {
       );
       if (res.data.status === "success") {
         setMessage(res.data.message);
-        setMessage("Redirect to home page");
         navigate("/");
       }
       if (res.data.status === "failure") {
@@ -96,7 +95,8 @@ export default function Login({ setMessage, setGameLoading }) {
         navigate("/");
       }
     } catch (err) {
-      console.log("User Registering error", err);
+      setErrorMessage("Error registering user. Try again later.");
+      // console.log("User Registering error", err);
     }
   };
 

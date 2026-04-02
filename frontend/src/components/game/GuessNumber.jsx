@@ -8,10 +8,18 @@ function hashAnswer(answer) {
 }
 
 export default function GuessNumber({ options, puzzle }) {
+  const [userMat, setUserMat] = useState([]);
   const [message, setMessage] = useState("");
   const [showPuzzle, setShowPuzzle] = useState(true);
   const [answer, setAnswer] = useState("");
   const [timeLeft, setTimeLeft] = useState(7);
+
+  useEffect(() => {
+    setUserMat(puzzle.mat);
+    setShowPuzzle(true);
+    setAnswer("");
+    setTimeLeft(7);
+  }, [puzzle]);
 
   useEffect(() => {
     queueMicrotask(() => options.pause());
@@ -28,14 +36,15 @@ export default function GuessNumber({ options, puzzle }) {
     }, 1000);
 
     return () => clearInterval(interval); // cleanup
-  }, []);
+  }, [puzzle]);
+
+  
 
   const onLock = () => {
     if (hashAnswer(Number(answer)) !== puzzle.ans) {
       setMessage("Wrong Answer!");
       return options.onGiveUp();
     } else {
-      setMessage("🎉 Perfect Match!");
       options.checkScore();
     }
   };
@@ -63,7 +72,7 @@ export default function GuessNumber({ options, puzzle }) {
         style={{ gridTemplateColumns: `repeat(${gridCols}, 1fr)` }}
       >
         {showPuzzle &&
-          puzzle.mat.map((el, index) => (
+          userMat.map((el, index) => (
             <div
               key={index}
               className={`w-14 h-14 md:w-16 md:h-16 flex items-center justify-center 

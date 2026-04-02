@@ -9,7 +9,7 @@ import {
   updateProfile,
 } from "firebase/auth";
 
-export default function SignIn({ setMessage, setGameLoading }) {
+export default function SignIn({ setMessage, setGameLoading, setErrorMessage }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -37,8 +37,8 @@ export default function SignIn({ setMessage, setGameLoading }) {
       const token = await user.getIdToken(true);
       await handleRegisterUser(token);
     } catch (err) {
-      console.log(err);
-      setMessage("Account is already Registered! Please Login");
+      // console.log(err);
+      setErrorMessage("Account is already Registered! Please Login");
     } finally {
       setGameLoading(false);
     }
@@ -61,7 +61,8 @@ export default function SignIn({ setMessage, setGameLoading }) {
         navigate("/login");
       }
     } catch (err) {
-      console.log("User Registering error", err);
+      // console.log("User Registering error", err);
+      setErrorMessage("Error registering user. Try again later.");
     }
   };
 

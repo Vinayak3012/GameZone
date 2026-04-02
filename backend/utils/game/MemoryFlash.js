@@ -1,12 +1,12 @@
 const DIFFICULTY = ["easy", "medium", "hard"];
-const GRID_MIN = [2, 3, 5];
-const GRID_MAX = [3, 4, 6];
+const GRID_MIN = [2, 4, 6];
+const GRID_MAX = [3, 5, 7];
 
-const SWIFT_ROW_MIN = [1, 2, 3];
-const SWIFT_ROW_MAX = [2, 3, 5];
+const SWIFT_ROW_MIN = [1, 3, 5];
+const SWIFT_ROW_MAX = [2, 4, 6];
 
-const SWIFT_COL_MIN = [1, 2, 3];
-const SWIFT_COL_MAX = [2, 3, 5];
+const SWIFT_COL_MIN = [1, 3, 5];
+const SWIFT_COL_MAX = [2, 4, 6];
 
 function getRandomBetween(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -27,7 +27,7 @@ function generatePuzzleMemory(level) {
   puzzle.ans = ans;
   console.log(puzzle);
   return puzzle;
-};
+}
 
 // function generate a valid grid
 function validGrid(grid, n) {
@@ -61,5 +61,5 @@ function randomColSwift(grid, n, size) {
     }
   }
 }
-    
-module.exports = {generatePuzzleMemory}; 
+
+module.exports = { generatePuzzleMemory };
