@@ -22,7 +22,7 @@ New concept
   i.//parallel query passing because both query are independent of each other and we can save time by executing them parallel instead of sequentially
   ex. multiple select query return lots of data.. *.. note avoid insert with select
 
-  ii. combine query or subquery for count, sum means aggregation query
+  ii. combine query or subquery for count, sum means aggregation query 
 
 
 6.  //postgres formatted_date back to ISO format.. simpler way--> local (kolkata) date I changed when add daily score back to standard format... Problem: (daily score table) 03-04-2024 to (after fetching from db) 02-04-2024 20:30:00.000Z

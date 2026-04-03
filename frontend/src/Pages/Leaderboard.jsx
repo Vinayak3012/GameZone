@@ -69,7 +69,7 @@ export default function Leaderboard({
             setLeaderboard(response.data);
           }
           setPageMetaData(metaData);
-          console.log("Fetched leaderboard data:", metaData);
+          // console.log("Fetched leaderboard data:", metaData);
         }
       } catch (err) {
         setErrorMessage("Failed to load leaderboard");

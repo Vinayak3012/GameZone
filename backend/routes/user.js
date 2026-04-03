@@ -6,6 +6,7 @@ const wrapAsync = require("../utils/wrapAsync");
 const ExpressError = require("../utils/expressError");
 const { verifyUser } = require("../middlewares/user");
 const { validateDailyScoreInput } = require("../middlewares/verifyInput");
+const redis = require("../config/redis");
 
 Router.post(
   "/register",
@@ -186,10 +187,21 @@ Router.patch(
   verifyUser,
   wrapAsync(async (req, res) => {
     const now = new Date();
-    let user = await pool.query(
-      "SELECT * FROM users WHERE firebase_uid = ($1)",
-      [req.user.uid],
-    );
+
+    let user;
+
+    const cacheKey = `profile_${req.user.uid}`;
+    const cachedData = await redis.get(cacheKey);
+
+    if (cachedData) {
+      user = JSON.parse(cachedData);
+    } else {
+      user = await pool.query("SELECT * FROM users WHERE firebase_uid = ($1)", [
+        req.user.uid,
+      ]);
+      await redis.set(cacheKey, JSON.stringify(user), "EX", 60); // Cache for 60 seconds
+    }
+
     if (user.rows.length === 0) {
       throw new ExpressError(404, "User not found");
     }
@@ -214,43 +226,58 @@ Router.patch(
 );
 
 Router.get("/profile", verifyUser, async (req, res) => {
-  let user = await pool.query("SELECT * FROM users WHERE firebase_uid = ($1)", [
-    req.user.uid,
-  ]);
+  let profile = {};
 
-  // let user = await pool.query("SELECT id,username FROM users WHERE id=1");
-  let userDailyChallengeInfo = await pool.query(
-    "SELECT play_date,puzzle_id,score,time_taken,is_fully_completed FROM daily_challenge_scores WHERE user_id=($1) ORDER BY play_date DESC",
-    [user.rows[0].id],
-  );
+  let cacheKey = `Profile_${req.user.uid}`;
+  let cachedData = await redis.get(cacheKey);
 
-  if (userDailyChallengeInfo.rows.length === 0) {
-    res.status(200).json({
-      status: "failure",
-      message: "You have to play at least one Daily Challenge",
-    });
+  if (cachedData) {
+    console.log("Cache hit");
+    profile = JSON.parse(cachedData);
+  } else {
+    let user = await pool.query(
+      "SELECT * FROM users WHERE firebase_uid = ($1)",
+      [req.user.uid],
+    );
+
+    // let user = await pool.query("SELECT id,username FROM users WHERE id=1");
+    let userDailyChallengeInfo = await pool.query(
+      "SELECT play_date,puzzle_id,score,time_taken,is_fully_completed FROM daily_challenge_scores WHERE user_id=($1) ORDER BY play_date DESC",
+      [user.rows[0].id],
+    );
+
+    if (userDailyChallengeInfo.rows.length === 0) {
+      return res.status(200).json({
+        status: "failure",
+        message: "You have to play at least one Daily Challenge",
+      });
+    }
+
+    //high level
+    let result2 = await pool.query(
+      "SELECT (SELECT COUNT(daily_puzzle_id) FROM daily_challenges) AS count, (SELECT json_build_object('total_points', total_points, 'avg_solve_time', avg_solve_time, 'puzzle_solve_count', puzzle_solve_count) FROM user_stats_daily_challenges WHERE user_id=($1)) as user_stats",
+      [user.rows[0].id],
+    );
+
+    profile = {
+      userId: user.rows[0].id,
+      username: user.rows[0].username,
+      totalActiveDays: user.rows[0].total_active_days,
+      currentStreak: user.rows[0].streak_count,
+      longestStreak: user.rows[0].longest_streak,
+      totalPoints: result2.rows[0].user_stats.total_points,
+      avgTime: result2.rows[0].user_stats.avg_solve_time,
+      puzzleSolvedCount: result2.rows[0].user_stats.puzzle_solve_count,
+      totalPuzzleCount: Number(result2.rows[0].count),
+      userPlayedPuzzleActivity:
+        userDailyChallengeInfo.rows.length > 0
+          ? userDailyChallengeInfo.rows
+          : [],
+    };
+
+    console.log("Cache miss");
+    await redis.set(cacheKey, JSON.stringify(profile), "EX", 60); // Cache for 60 seconds
   }
-
-  //high level
-  let result2 = await pool.query(
-    "SELECT (SELECT COUNT(daily_puzzle_id) FROM daily_challenges) AS count, (SELECT json_build_object('total_points', total_points, 'avg_solve_time', avg_solve_time, 'puzzle_solve_count', puzzle_solve_count) FROM user_stats_daily_challenges WHERE user_id=($1)) as user_stats",
-    [user.rows[0].id],
-  );
-
-  let profile = {
-    userId: user.rows[0].id,
-    username: user.rows[0].username,
-    totalActiveDays: user.rows[0].total_active_days,
-    currentStreak: user.rows[0].streak_count,
-    longestStreak: user.rows[0].longest_streak,
-    totalPoints: result2.rows[0].user_stats.total_points,
-    avgTime: result2.rows[0].user_stats.avg_solve_time,
-    puzzleSolvedCount: result2.rows[0].user_stats.puzzle_solve_count,
-    totalPuzzleCount: Number(result2.rows[0].count),
-    userPlayedPuzzleActivity:
-    userDailyChallengeInfo.rows.length > 0 ? userDailyChallengeInfo.rows : [],
-  };
-
   console.log("profile", profile);
 
   res.status(200).json({ status: "success", profile: profile });

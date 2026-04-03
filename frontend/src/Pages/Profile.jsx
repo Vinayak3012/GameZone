@@ -54,10 +54,8 @@ export default function Profile({
               };
             });
 
-          console.log("activity", lastPlayedPuzzleActivity);
           res.data.profile.activity = activity;
           res.data.profile.lastPlayedPuzzleActivity = lastPlayedPuzzleActivity;
-          console.log("profile data after", res.data.profile);
           setProfileData(res.data.profile);
         }
         if (res.data.status === "failure") {
