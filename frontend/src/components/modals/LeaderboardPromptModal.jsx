@@ -1,6 +1,8 @@
 import leaderboard from "../../assets/leaderboard.png";
+import { useNavigate } from "react-router-dom";
 
 export default function LeaderboardPromptModal({ setScreen }) {
+  const navigate = useNavigate();
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
       {/* Modal Card */}
@@ -40,7 +42,7 @@ export default function LeaderboardPromptModal({ setScreen }) {
           {/* Continue */}
           <button
             onClick={() => {
-              console.log("redirect to leaderBoard Page");
+              navigate("/leaderboard");
             }}
             className="flex-1 py-2.5 rounded-xl font-semibold
             bg-gradient-to-r from-yellow-400 to-orange-500

@@ -18,6 +18,14 @@ New concept
 “Cannot update a component (GameUI) while rendering a different component (FlipCard)”
 👉 You are calling setState (or updating parent state) during render phase
 
+5. database optimization of query-> 
+  i.//parallel query passing because both query are independent of each other and we can save time by executing them parallel instead of sequentially
+  ex. multiple select query return lots of data.. *.. note avoid insert with select
+
+  ii. combine query or subquery for count, sum means aggregation query
+
+
+6.  //postgres formatted_date back to ISO format.. simpler way--> local (kolkata) date I changed when add daily score back to standard format... Problem: (daily score table) 03-04-2024 to (after fetching from db) 02-04-2024 20:30:00.000Z
 
 
 --DONE--
@@ -35,14 +43,12 @@ New concept
 12. hash answers
 13. games for users separate
 
-
+ 
 3-04-2026
 todo
 1. Caching Leaderboard & Improve sql query code !.. there are lots of request
 optional-> Background Task like update score
 2. messages in games
-3. show other profile stats by hover in leaderboard
-
 
 next task->
 1. improve UI AND UX GOOD BY CLAUDE.. icon and nice ui

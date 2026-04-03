@@ -87,7 +87,7 @@ export default function GameUI({
   }
 
   function onNext() {
-    reset();
+    reset(new Date(), false);
     setScreen(TodayPuzzle[puzzleNo].name);
   }
 
@@ -210,8 +210,6 @@ export default function GameUI({
       {screen === "modalSuccess" && (
         <PuzzleResultModal
           type={"success"}
-          seconds={seconds}
-          milliseconds={milliseconds}
           scoreData={scoreData}
           puzzleNo={puzzleNo}
           onNext={onNext}
@@ -283,10 +281,10 @@ export default function GameUI({
               {/* Timer */}
               <div className="text-center">
                 <p className="text-sm text-gray-400 mb-2">Time</p>
-                <p className="text-5xl font-mono">
-                  {hours > 0 ? hours + "." : ""}
-                  {minutes > 0 ? minutes + "." : ""}
-                  {seconds}.{milliseconds}
+                <p className="text-4xl font-mono">
+                  {hours > 0 ? hours + "h" : ""}{" "}
+                  {minutes > 0 ? minutes + "m" : ""} {seconds}s {""}{" "}
+                  {milliseconds}ms
                 </p>
               </div>
 

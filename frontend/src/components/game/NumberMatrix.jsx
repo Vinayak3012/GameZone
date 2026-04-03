@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import Message from "../Message";
+import PuzzleMessage from "../PuzzleMessage";
 import CryptoJS from "crypto-js";
 
 function hashAnswer(answer) {
@@ -9,13 +9,11 @@ function hashAnswer(answer) {
 export default function NumberMatrix({ options, puzzle }) {
   let [userMat, setUserMat] = useState([]);
   let [message, setMessage] = useState("");
+  let [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     options.start();
-  }, []);
-
-  useEffect(() => {
-    setUserMat(puzzle.mat);
+    setUserMat(puzzle.mat.map((row) => [...row]));
   }, [puzzle]);
 
   const handlePuzzleChange = (rowIndex, colIndex, value) => {
@@ -35,7 +33,7 @@ export default function NumberMatrix({ options, puzzle }) {
       for (let col of row) {
         if (col === 0) {
           options.start();
-          return setMessage("Please Ensure All Data is Field ");
+          return setErrorMessage("Please Ensure All Cells are Field ");
         }
       }
     }
@@ -43,7 +41,7 @@ export default function NumberMatrix({ options, puzzle }) {
     //check answer
     if (hashAnswer(userMat) !== puzzle.ans) {
       options.start();
-      return setMessage("Answer Is Wrong!");
+      return setErrorMessage("Answer Is Wrong!");
     }
 
     options.checkScore();
@@ -51,10 +49,19 @@ export default function NumberMatrix({ options, puzzle }) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-gray-950 to-black flex flex-col items-center justify-center p-6 text-white">
-      {/* Message Popup */}
       {message && (
-        <div className="fixed top-6 right-6 z-50">
-          <Message message={message} setMessage={setMessage} />
+        <div>
+          <PuzzleMessage message={message} setMessage={setMessage} />
+        </div>
+      )}
+
+      {errorMessage && (
+        <div>
+          <PuzzleMessage
+            message={errorMessage}
+            setMessage={setErrorMessage}
+            status="error"
+          />
         </div>
       )}
 
@@ -82,7 +89,7 @@ export default function NumberMatrix({ options, puzzle }) {
                     }`}
                 >
                   {/* Number */}
-                  <span className="z-10">{value}</span>
+                  <span className="z-10">{value==0? "" : value}</span>
 
                   {/* Switch Button (Only for editable cells) */}
                   {isEditable && (

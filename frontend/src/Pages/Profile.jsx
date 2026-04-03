@@ -5,7 +5,12 @@ import Heatmap from "../components/Heatmap";
 
 // import Heatmap from "../components/Heatmap"; // use later
 
-export default function Profile({ user, setMessage, setGameLoading, setErrorMessage }) {
+export default function Profile({
+  user,
+  setMessage,
+  setGameLoading,
+  setErrorMessage,
+}) {
   const [profileData, setProfileData] = useState(null);
   const navigate = useNavigate();
 
@@ -20,20 +25,45 @@ export default function Profile({ user, setMessage, setGameLoading, setErrorMess
         setGameLoading(true);
         const token = await user.getIdToken();
 
-        const res = await axios.get("http://localhost:5555/api/profile", {
+        let res = await axios.get("http://localhost:5555/api/profile", {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
 
         if (res.data.status === "success") {
+          let activity = res.data.profile.userPlayedPuzzleActivity.map((el) => {
+            return {
+              date: new Date(el.play_date).toLocaleDateString("en-CA", {
+                timeZone: "Asia/Kolkata",
+              }), //postgres format date back to ISO format.. simpler way--> local (kolkata) date I changed when add daily score back to standard format... Problem: (daily score table) 03-04-2024 to (after fetching from db) 02-04-2024 20:30:00.000Z
+              count: 1,
+            };
+          });
+
+          let lastPlayedPuzzleActivity =
+            res.data.profile.userPlayedPuzzleActivity.map((el) => {
+              return {
+                puzzleId: el.puzzle_id,
+                date: new Date(el.play_date).toLocaleDateString("en-CA", {
+                  timeZone: "Asia/Kolkata",
+                }),
+                timeTaken: el.time_taken,
+                score: el.score,
+                isFullyCompleted: el.is_fully_completed,
+              };
+            });
+
+          console.log("activity", lastPlayedPuzzleActivity);
+          res.data.profile.activity = activity;
+          res.data.profile.lastPlayedPuzzleActivity = lastPlayedPuzzleActivity;
+          console.log("profile data after", res.data.profile);
           setProfileData(res.data.profile);
         }
         if (res.data.status === "failure") {
           setErrorMessage(res.data.message);
           navigate("/");
         }
-
       } catch (error) {
         // console.error("Error fetching profile:", error);
         setErrorMessage("Error fetching profile. Try again later.");

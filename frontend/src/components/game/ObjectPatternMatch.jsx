@@ -1,6 +1,6 @@
 import ImgBox from "./ImgBox";
 import { useState, useEffect } from "react";
-import Message from "../Message";
+import PuzzleMessage from "../PuzzleMessage";
 import CryptoJS from "crypto-js";
 
 function hashAnswer(answer) {
@@ -12,6 +12,7 @@ export default function ObjectPatternMatch({ options, puzzle }) {
   let [colorI, setColorI] = useState(false);
   let [otherI, setOtherI] = useState(false);
   let [message, setMessage] = useState("");
+  let [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     setUserMat(puzzle.mat);
@@ -21,8 +22,10 @@ export default function ObjectPatternMatch({ options, puzzle }) {
     options.start();
     if (puzzle.pattern[0] == "orange") {
       setColorI(true);
+      setOtherI(false);
     } else {
       setOtherI(true);
+      setColorI(false);
     }
   }, [puzzle]);
 
@@ -42,13 +45,13 @@ export default function ObjectPatternMatch({ options, puzzle }) {
     for (let i = 0; i < puzzle.mat.length; i++) {
       if (userMat[i] === "-") {
         options.start();
-        return setMessage("Please Ensure All Data is Field ");
+        return setErrorMessage("Please Ensure All Cells are Field ");
       }
     }
 
     if (hashAnswer(userMat) !== puzzle.ans) {
       options.start();
-      return setMessage("Answer Is Wrong!");
+      return setErrorMessage("Answer Is Wrong!");
     }
 
     options.checkScore();
@@ -56,10 +59,19 @@ export default function ObjectPatternMatch({ options, puzzle }) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-gray-950 to-black flex flex-col items-center justify-start  text-white">
-      {/* Floating Message */}
       {message && (
-        <div className="fixed top-6 right-6 z-50">
-          <Message message={message} setMessage={setMessage} />
+        <div>
+          <PuzzleMessage message={message} setMessage={setMessage} />
+        </div>
+      )}
+
+      {errorMessage && (
+        <div>
+          <PuzzleMessage
+            message={errorMessage}
+            setMessage={setErrorMessage}
+            status="error"
+          />
         </div>
       )}
 

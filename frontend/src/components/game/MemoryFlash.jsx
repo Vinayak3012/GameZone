@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import Message from "../Message";
+import PuzzleMessage from "../PuzzleMessage";
 import CircularTimer from "../CircularTimer";
 
 export default function MemoryFlash({ options, puzzle }) {
@@ -7,10 +7,11 @@ export default function MemoryFlash({ options, puzzle }) {
   const [userMat, setUserMat] = useState([]);
   const [showPuzzle, setShowPuzzle] = useState(true);
   const [message, setMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const [timeLeft, setTimeLeft] = useState(10);
 
   useEffect(() => {
-    setUserMat(puzzle.mat);
+    setUserMat(puzzle.mat.map((row) => [...row]));
     setPuzzleMat(puzzle.ans);
     setShowPuzzle(true);
     setTimeLeft(10);
@@ -30,7 +31,6 @@ export default function MemoryFlash({ options, puzzle }) {
 
   // ⏱ show pattern for 5 sec
   useEffect(() => {
-    queueMicrotask(() => options.pause());
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -63,7 +63,7 @@ export default function MemoryFlash({ options, puzzle }) {
       for (let col of row) {
         if (col === 0) {
           options.start();
-          return setMessage("Please fill all cells");
+          return setErrorMessage("Please fill all cells");
         }
       }
     }
@@ -72,12 +72,12 @@ export default function MemoryFlash({ options, puzzle }) {
       for (let j = 0; j < userMat.length; j++) {
         if (userMat[i][j] !== puzzle.ans[i][j]) {
           options.start();
-          return setMessage("Wrong answer!");
+          return setErrorMessage("Wrong answer!");
         }
       }
     }
 
-    console.log("correct!");
+    // console.log("correct!");
     options.checkScore();
   }
 
@@ -85,10 +85,19 @@ export default function MemoryFlash({ options, puzzle }) {
 
   return (
     <div className="flex flex-col items-center justify-center h-full">
-      {/* Message */}
       {message && (
-        <div className="fixed top-6 right-6 z-50">
-          <Message message={message} setMessage={setMessage} />
+        <div>
+          <PuzzleMessage message={message} setMessage={setMessage} />
+        </div>
+      )}
+
+      {errorMessage && (
+        <div>
+          <PuzzleMessage
+            message={errorMessage}
+            setMessage={setErrorMessage}
+            status="error"
+          />
         </div>
       )}
 

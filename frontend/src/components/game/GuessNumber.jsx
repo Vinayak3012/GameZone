@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import Message from "../Message";
+import PuzzleMessage from "../PuzzleMessage";
 import CircularTimer from "../CircularTimer";
 import CryptoJS from "crypto-js";
 
@@ -10,19 +10,19 @@ function hashAnswer(answer) {
 export default function GuessNumber({ options, puzzle }) {
   const [userMat, setUserMat] = useState([]);
   const [message, setMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const [showPuzzle, setShowPuzzle] = useState(true);
   const [answer, setAnswer] = useState("");
   const [timeLeft, setTimeLeft] = useState(7);
 
   useEffect(() => {
-    setUserMat(puzzle.mat);
+    setUserMat([...puzzle.mat]);
     setShowPuzzle(true);
     setAnswer("");
     setTimeLeft(7);
   }, [puzzle]);
 
   useEffect(() => {
-    queueMicrotask(() => options.pause());
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -38,11 +38,9 @@ export default function GuessNumber({ options, puzzle }) {
     return () => clearInterval(interval); // cleanup
   }, [puzzle]);
 
-  
-
   const onLock = () => {
     if (hashAnswer(Number(answer)) !== puzzle.ans) {
-      setMessage("Wrong Answer!");
+      setErrorMessage("Wrong Answer!");
       return options.onGiveUp();
     } else {
       options.checkScore();
@@ -54,10 +52,19 @@ export default function GuessNumber({ options, puzzle }) {
 
   return (
     <div className="w-full h-full flex flex-col items-center justify-center text-white">
-      {/* Message */}
       {message && (
-        <div className="fixed top-6 right-6 z-50">
-          <Message message={message} setMessage={setMessage} />
+        <div>
+          <PuzzleMessage message={message} setMessage={setMessage} />
+        </div>
+      )}
+
+      {errorMessage && (
+        <div>
+          <PuzzleMessage
+            message={errorMessage}
+            setMessage={setErrorMessage}
+            status="error"
+          />
         </div>
       )}
 

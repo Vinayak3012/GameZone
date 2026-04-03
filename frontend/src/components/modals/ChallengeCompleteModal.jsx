@@ -22,10 +22,10 @@ export default function ChallengeCompleteModal({
     0,
   );
 
-  // const totalHours = scoreData.daily_puzzle_data.puzzle_info.reduce(
-  //   (sum, p) => sum + (p.time?.hour || 0),
-  //   0,
-  // );
+  const totalHours = scoreData.daily_puzzle_data.puzzle_info.reduce(
+    (sum, p) => sum + (p.time?.hour || 0),
+    0,
+  );
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
@@ -39,7 +39,7 @@ export default function ChallengeCompleteModal({
             </h2>
 
             <p className="text-center text-gray-300 mb-6">
-              {scoreData.name}, you successfully completed today’s challenge!
+              You successfully completed today’s challenge!
             </p>
           </>
         )}
@@ -60,7 +60,7 @@ export default function ChallengeCompleteModal({
                 <th className="py-3">Puzzle</th>
                 <th className="py-3">Status</th>
                 <th className="py-3">
-                  Time {scoreData.daily_puzzle_data.puzzle_info[puzzleNo].time.sec}
+                  Time {scoreData.daily_puzzle_data.puzzle_info[puzzleNo].time.hour}h {scoreData.daily_puzzle_data.puzzle_info[puzzleNo].time.min}m {scoreData.daily_puzzle_data.puzzle_info[puzzleNo].time.sec}s {scoreData.daily_puzzle_data.puzzle_info[puzzleNo].time.mili}ms
                 </th>
               </tr>
             </thead>
@@ -79,7 +79,7 @@ export default function ChallengeCompleteModal({
                     {puzzle.status ? "Completed" : "Failed"}
                   </td>
                   <td className="py-3">
-                    {puzzle.time?.sec}.{puzzle.time?.mili}
+                    {puzzle.time?.hour}h {puzzle.time?.min}m {puzzle.time?.sec}s {puzzle.time?.mili}ms
                   </td>
                 </tr>
               ))}
@@ -91,7 +91,7 @@ export default function ChallengeCompleteModal({
         <div className="mt-6 text-center text-lg">
           <span className="text-gray-400">Total Time: </span>
           <span className="font-mono text-indigo-400">
-            {totalMinutes}.{totalSeconds}.{totalMilliseconds}
+            {totalHours}h {totalMinutes}m {totalSeconds}s {totalMilliseconds}ms
           </span>
         </div>
 

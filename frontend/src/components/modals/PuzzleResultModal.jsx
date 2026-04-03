@@ -1,9 +1,5 @@
-import { getUser } from "../../config/idb";
-
 export default function PuzzleResultModal({
   type = "success", // "success" | "failed"
-  seconds,
-  milliseconds,
   scoreData,
   puzzleNo,
   onNext,
@@ -14,33 +10,22 @@ export default function PuzzleResultModal({
       <div className="bg-gray-900 text-white w-[90%] max-w-md rounded-2xl p-8 shadow-2xl relative">
         {/* Title */}
         <h2
-          className={`text-2xl font-bold text-center ${
-            type === "success" ? "text-green-400" : "text-red-400"
-          }`}
+          className="text-2xl font-extrabold mb-2
+        bg-gradient-to-r from-green-400 to-cyan-400
+        bg-clip-text text-transparent"
         >
-          {type === "success" ? "🎉 Congratulations!" : "❌ Challenge Failed"}
+          🎉 Puzzle Completed!
         </h2>
 
-        {/* Timer */}
-        <p className="mt-6 text-6xl text-center font-mono">
-          {seconds}.{milliseconds}
-        </p>
+        <p className="text-gray-400 mb-5">Great job! You solved the puzzle</p>
 
-        {/* Score Info */}
-        {scoreData && (
-          <div className="mt-6 text-center text-gray-300 space-y-2">
-            <p>
-              <span className="font-semibold text-white">Name:</span>{" "}
-              {scoreData.name}
-            </p>
-            <p>
-              <span className="font-semibold text-white">Time:</span>{" "}
-              {scoreData.daily_puzzle_data.puzzle_info[puzzleNo-1].time.min} &{" "}
-              {scoreData.daily_puzzle_data.puzzle_info[puzzleNo-1].time.sec} &{" "}
-              {scoreData.daily_puzzle_data.puzzle_info[puzzleNo-1].time.mili}
-            </p>
-          </div>
-        )}
+        {/* Timer */}
+        <p className="mt-6 text-3xl text-center font-mono">
+          {scoreData.daily_puzzle_data.puzzle_info[puzzleNo - 1].time.hour}h{" "}
+          {scoreData.daily_puzzle_data.puzzle_info[puzzleNo - 1].time.min}m{" "}
+          {scoreData.daily_puzzle_data.puzzle_info[puzzleNo - 1].time.sec}s{" "}
+          {scoreData.daily_puzzle_data.puzzle_info[puzzleNo - 1].time.mili}ms
+        </p>
 
         {/* Buttons */}
         <div className="mt-8 flex justify-between gap-4">
@@ -56,7 +41,7 @@ export default function PuzzleResultModal({
               onClick={onNext}
               className="flex-1 bg-indigo-600 hover:bg-indigo-700 py-2 rounded-lg font-semibold transition"
             >
-              Next Challenge
+              Next Puzzle
             </button>
           )}
         </div>

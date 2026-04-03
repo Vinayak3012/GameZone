@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import Message from "../Message";
+import PuzzleMessage from "../PuzzleMessage";
 import CircularTimer from "../CircularTimer";
 
 export default function FlipCard({ options, puzzle }) {
@@ -8,6 +8,7 @@ export default function FlipCard({ options, puzzle }) {
   const [previousIndex, setPreviousIndex] = useState(null);
   const [showPuzzle, setShowPuzzle] = useState(true);
   const [message, setMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const [timeLeft, setTimeLeft] = useState(5);
 
   useEffect(() => {
@@ -17,7 +18,6 @@ export default function FlipCard({ options, puzzle }) {
   }, [puzzle]);
 
   useEffect(() => {
-    queueMicrotask(() => options.pause());
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -68,10 +68,10 @@ export default function FlipCard({ options, puzzle }) {
     for (let row of userMat) {
       if (!row.flip) {
         options.start();
-        return setMessage("Flip all cards!");
+        return setErrorMessage("Flip all cards!");
       }
     }
-    setMessage("🎉 Perfect Match!");
+    // setMessage(" Perfect Match!");
     options.checkScore();
   }
 
@@ -81,8 +81,18 @@ export default function FlipCard({ options, puzzle }) {
     <div className="w-full h-full flex flex-col items-center justify-center">
       {/* Message */}
       {message && (
-        <div className="fixed top-6 right-6 z-50">
-          <Message message={message} setMessage={setMessage} />
+        <div>
+          <PuzzleMessage message={message} setMessage={setMessage} />
+        </div>
+      )}
+
+      {errorMessage && (
+        <div>
+          <PuzzleMessage
+            message={errorMessage}
+            setMessage={setErrorMessage}
+            status="error"
+          />
         </div>
       )}
 

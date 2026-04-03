@@ -10,7 +10,7 @@ export default function Message({ message, setMessage, status = "success" }) {
     return () => clearTimeout(timer);
   }, [message]);
 
-  // 🎯 Dynamic styles
+  //  Dynamic styles
   const isSuccess = status === "success";
 
   const bg = isSuccess

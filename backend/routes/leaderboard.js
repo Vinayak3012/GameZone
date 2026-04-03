@@ -20,20 +20,28 @@ Router.get(
     const formattedDate = now.toLocaleDateString("en-CA", {
       timeZone: "Asia/Kolkata",
     });
-    let query = `SELECT users.username,daily_challenge_scores.score,daily_challenge_scores.time_taken
-     FROM daily_challenge_scores INNER JOIN users
-     ON daily_challenge_scores.user_id = users.id
-     WHERE play_date = ($1)  
-     ORDER BY daily_challenge_scores.score DESC, daily_challenge_scores.time_taken
-     OFFSET ($2)
-     LIMIT ($3)`;
-    const dailyScores = await pool.query(query, [formattedDate, OFFSET, limit]);
 
-    query = `
+    //parallel query passing because both query are independent of each other and we can save time by executing them parallel instead of sequentially
+    const [dailyScores, metaData] = await Promise.all([
+      pool.query(
+        `SELECT users.username,daily_challenge_scores.score,daily_challenge_scores.time_taken
+      FROM daily_challenge_scores INNER JOIN users
+      ON daily_challenge_scores.user_id = users.id
+      WHERE play_date = ($1)
+      ORDER BY daily_challenge_scores.score DESC, daily_challenge_scores.time_taken
+      OFFSET ($2)
+      LIMIT ($3)`,
+        [formattedDate, OFFSET, limit],
+      ),
+      pool.query(
+        `
         SELECT COUNT(*) as total_records
-        FROM daily_challenge_scores
-    `;
-    const metaData = await pool.query(query);
+        FROM daily_challenge_scores WHERE play_date = ($1)
+      `,
+        [formattedDate],
+      ),
+    ]);
+
     let totalRecords = parseInt(metaData.rows[0].total_records);
     let totalPages = Math.ceil(totalRecords / limit);
 
@@ -61,24 +69,23 @@ Router.get(
     const { page, limit } = req.paginationData;
     const OFFSET = (page - 1) * limit; //number of item per page
 
-    //overall Total Points
-    let query = `
-        SELECT users.username, user_stats_daily_challenges.total_points
+    const [overallTotalPoints, metaData] = await Promise.all([
+      pool.query(
+        `
+         SELECT users.username, user_stats_daily_challenges.total_points
         FROM user_stats_daily_challenges
         INNER JOIN users 
         ON user_stats_daily_challenges.user_id = users.id
         ORDER BY user_stats_daily_challenges.total_points DESC
         OFFSET ($1)
-        LIMIT ($2)
-    `;
-    const overallTotalPoints = await pool.query(query, [OFFSET, limit]);
-
-    //pagination meta data
-    query = `
+        LIMIT ($2)`,
+        [OFFSET, limit],
+      ),
+      pool.query(`
         SELECT COUNT(*) as total_records
         FROM user_stats_daily_challenges
-    `;
-    const metaData = await pool.query(query);
+      `),
+    ]);
     let totalRecords = parseInt(metaData.rows[0].total_records);
     let totalPages = Math.ceil(totalRecords / limit);
 
@@ -102,23 +109,24 @@ Router.get(
     const { page, limit } = req.paginationData;
 
     const OFFSET = (page - 1) * limit;
-    // console.log(page, limit, OFFSET);
 
-    //overall Avg Time
-    let query = `SELECT users.username, user_stats_daily_challenges.puzzle_solve_count, user_stats_daily_challenges.avg_solve_time 
+    const [overallAvgTime, metaData] = await Promise.all([
+      pool.query(
+        `SELECT users.username, user_stats_daily_challenges.puzzle_solve_count, user_stats_daily_challenges.avg_solve_time
           FROM user_stats_daily_challenges INNER JOIN users
           ON user_stats_daily_challenges.user_id = users.id 
           ORDER BY user_stats_daily_challenges.puzzle_solve_count DESC, user_stats_daily_challenges.avg_solve_time
           OFFSET ($1)
-          LIMIT ($2)`;
-    const overallAvgTime = await pool.query(query, [OFFSET, limit]);
-
-    query = `
+          LIMIT ($2)`,
+        [OFFSET, limit],
+      ),
+      pool.query(`
         SELECT COUNT(*) as total_records
         FROM user_stats_daily_challenges INNER JOIN users
         ON user_stats_daily_challenges.user_id = users.id 
-    `;
-    const metaData = await pool.query(query);
+      `),
+    ]);
+
     let totalRecords = parseInt(metaData.rows[0].total_records);
     let totalPages = Math.ceil(totalRecords / limit);
 

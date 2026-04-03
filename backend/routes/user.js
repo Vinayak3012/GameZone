@@ -47,7 +47,6 @@ Router.post(
     const formattedDate = now.toLocaleDateString("en-CA", {
       timeZone: "Asia/Kolkata",
     });
-    // Displays as YYYY-MM-DD
 
     const user = await pool.query(
       "SELECT * FROM users WHERE firebase_uid = ($1)",
@@ -57,7 +56,6 @@ Router.post(
     if (user.rows.length === 0) {
       throw new ExpressError(404, "User not found");
     }
-    // console.log("user from database", user.rows[0]);
 
     const isExist = await pool.query(
       "SELECT * FROM daily_challenge_scores WHERE user_id =($1) AND play_date=($2)",
@@ -139,20 +137,20 @@ const handleStreakChanges = async (user_id) => {
 };
 
 const handleAllDataChanges = async (user_id) => {
-  const sum_avg = await pool.query(
-    "SELECT AVG(time_taken), SUM(score) FROM daily_challenge_scores WHERE user_id =($1)",
-    [user_id],
-  );
-
-  const solve_count = await pool.query(
-    "SELECT COUNT(*) FROM daily_challenge_scores WHERE user_id =($1) AND is_fully_completed=($2)",
-    [user_id, true],
-  );
-
-  const isExist = await pool.query(
-    "SELECT * FROM user_stats_daily_challenges WHERE user_id =($1)",
-    [user_id],
-  );
+  const [sum_avg, solve_count, isExist] = await Promise.all([
+    pool.query(
+      "SELECT AVG(time_taken), SUM(score) FROM daily_challenge_scores WHERE user_id =($1)",
+      [user_id],
+    ),
+    pool.query(
+      "SELECT COUNT(*) FROM daily_challenge_scores WHERE user_id =($1) AND is_fully_completed=($2)",
+      [user_id, true],
+    ),
+    pool.query(
+      "SELECT * FROM user_stats_daily_challenges WHERE user_id =($1)",
+      [user_id],
+    ),
+  ]);
 
   if (isExist.rows.length === 0) {
     await pool.query(
@@ -234,33 +232,10 @@ Router.get("/profile", verifyUser, async (req, res) => {
   }
 
   //high level
-  let totalPuzzleCount = await pool.query(
-    "SELECT COUNT(daily_puzzle_id) FROM daily_challenges",
-  );
-
-  let userStats = await pool.query(
-    "SELECT total_points,avg_solve_time,puzzle_solve_count FROM user_stats_daily_challenges WHERE user_id=($1)",
+  let result2 = await pool.query(
+    "SELECT (SELECT COUNT(daily_puzzle_id) FROM daily_challenges) AS count, (SELECT json_build_object('total_points', total_points, 'avg_solve_time', avg_solve_time, 'puzzle_solve_count', puzzle_solve_count) FROM user_stats_daily_challenges WHERE user_id=($1)) as user_stats",
     [user.rows[0].id],
   );
-
-  let activity = userDailyChallengeInfo.rows.map((el) => {
-    return {
-      date: el.play_date.toLocaleDateString("en-CA", {
-        timeZone: "Asia/Kolkata",
-      }), //postgres format date back to ISO format.. simpler way--> local (kolkata) date I changed when add daily score back to standard format... Problem: (daily score table) 03-04-2024 to (after fetching from db) 02-04-2024 20:30:00.000Z
-      count: 1,
-    };
-  });
-
-  let lastPlayedPuzzleActivity = userDailyChallengeInfo.rows.map((el) => {
-    return {
-      puzzleId: el.puzzle_id,
-      date: el.play_date,
-      timeTaken: el.time_taken,
-      score: el.score,
-      isFullyCompleted: el.is_fully_completed,
-    };
-  });
 
   let profile = {
     userId: user.rows[0].id,
@@ -268,13 +243,15 @@ Router.get("/profile", verifyUser, async (req, res) => {
     totalActiveDays: user.rows[0].total_active_days,
     currentStreak: user.rows[0].streak_count,
     longestStreak: user.rows[0].longest_streak,
-    totalPoints: userStats.rows[0].total_points,
-    avgTime: userStats.rows[0].avg_solve_time,
-    puzzleSolvedCount: userStats.rows[0].puzzle_solve_count,
-    activity: activity,
-    totalPuzzleCount: totalPuzzleCount.rows[0].count,
-    lastPlayedPuzzleActivity: lastPlayedPuzzleActivity,
+    totalPoints: result2.rows[0].user_stats.total_points,
+    avgTime: result2.rows[0].user_stats.avg_solve_time,
+    puzzleSolvedCount: result2.rows[0].user_stats.puzzle_solve_count,
+    totalPuzzleCount: Number(result2.rows[0].count),
+    userPlayedPuzzleActivity:
+    userDailyChallengeInfo.rows.length > 0 ? userDailyChallengeInfo.rows : [],
   };
+
+  console.log("profile", profile);
 
   res.status(200).json({ status: "success", profile: profile });
 });
