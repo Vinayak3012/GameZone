@@ -26,7 +26,6 @@ app.use("/api/", userRoutes);
 app.use("/api/leaderboards/", leaderboardRoutes);
 app.use("/api/daily-challenges/", dailyChallengeRoutes);
 
-
 app.use((req, res, next) => {
   return next(new ExpressError(404, "Route Not Found!"));
 });
@@ -37,6 +36,4 @@ app.use((err, req, res, next) => {
   res.status(statusCode).json({ status: "failure", message: message });
 });
 
-app.listen(process.env.PORT, () => {
-  console.log("Server is at", process.env.PORT);
-});
+module.exports = app;
