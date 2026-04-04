@@ -15,6 +15,7 @@ const dailyChallengeRoutes = require("./routes/dailyChallenge");
 const corsOptions = {
   origin: ["https://project-o5790.vercel.app"], // array is better
   methods: ["GET", "POST", "PUT", "PATCH"], // use array
+  allowedHeaders: ["Content-Type", "Authorization"],
 };
 
 //middlewares
