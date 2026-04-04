@@ -12,8 +12,11 @@ export default function NumberMatrix({ options, puzzle }) {
   let [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    options.start();
     setUserMat(puzzle.mat.map((row) => [...row]));
+  }, [puzzle]);
+
+  useEffect(() => {
+    options.start();
   }, [puzzle]);
 
   const handlePuzzleChange = (rowIndex, colIndex, value) => {
@@ -89,7 +92,7 @@ export default function NumberMatrix({ options, puzzle }) {
                     }`}
                 >
                   {/* Number */}
-                  <span className="z-10">{value==0? "" : value}</span>
+                  <span className="z-10">{value == 0 ? "" : value}</span>
 
                   {/* Switch Button (Only for editable cells) */}
                   {isEditable && (

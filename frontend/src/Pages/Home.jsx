@@ -22,7 +22,9 @@ export default function Home({
       setGameLoading(true);
       try {
         const date = new Date();
-        const formattedDate = date.toISOString().split("T")[0];
+        const formattedDate = new Date(date).toLocaleDateString("en-CA", {
+          timeZone: "Asia/Kolkata",
+        });
         const userDB = await getUser(GUEST_USER_ID);
 
         if (!userDB) {
@@ -113,7 +115,7 @@ export default function Home({
         console.log("streak already updated today");
       }
     } catch (err) {
-      setErrorMessage("Failed to update streak.");
+      console.log("Failed to update streak.");
       // console.log("streak update error", err);
     }
   }

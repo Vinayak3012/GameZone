@@ -18,7 +18,6 @@ function generatePuzzleNumber(level) {
   let countRow = getRandomBetween(SWIFT_ROW_MIN[level], SWIFT_ROW_MAX[level]);
   let countCol = getRandomBetween(SWIFT_COL_MIN[level], SWIFT_COL_MAX[level]);
   let mess = getRandomBetween(MESS_MIN[level], MESS_MAX[level]);
-
   let emptyGrid = Array.from({ length: size }, () => Array(size).fill(0));
   let grid = validGrid(emptyGrid, size);
   randomRowSwift(grid, countRow, size);
@@ -27,7 +26,6 @@ function generatePuzzleNumber(level) {
   puzzle.ans = ans;
   makePuzzle(grid, mess, size);
   puzzle.mat = grid;
-  // console.log(puzzle);
   return puzzle;
 }
 

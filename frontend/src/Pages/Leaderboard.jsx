@@ -3,7 +3,6 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 export default function Leaderboard({
-  setMessage,
   user,
   setGameLoading,
   setErrorMessage,

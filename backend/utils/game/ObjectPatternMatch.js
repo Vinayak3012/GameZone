@@ -37,7 +37,6 @@ function generatePatternPuzzle(level) {
   puzzle.ans = [...pattern];
   addBlank(pattern, blank_no);
   puzzle.mat = pattern;
-  // console.log(puzzle);
   return puzzle;
 }
 

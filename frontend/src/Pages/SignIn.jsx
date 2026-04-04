@@ -37,7 +37,7 @@ export default function SignIn({ setMessage, setGameLoading, setErrorMessage }) 
       const token = await user.getIdToken(true);
       await handleRegisterUser(token);
     } catch (err) {
-      // console.log(err);
+
       setErrorMessage("Account is already Registered! Please Login");
     } finally {
       setGameLoading(false);

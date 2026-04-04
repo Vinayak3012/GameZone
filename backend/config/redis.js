@@ -1,7 +1,8 @@
+require("dotenv").config();
 const { createClient } = require("redis");
 
 const redis = createClient({
-  url: "redis://127.0.0.1:6379", // default local
+  url: process.env.REDIS_URL, 
 });
 
 redis.on("error", (err) => console.log("Redis Error", err));

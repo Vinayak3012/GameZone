@@ -42,21 +42,14 @@ New concept
 11. daily seed puzzle generator with ai for something and store all puzzle
 12. hash answers
 13. games for users separate
+14. Caching Leaderboard & Improve sql query code !.. there are lots of request optional-> Background Task like update score
+15. messages in games
 
- 
-3-04-2026
-todo
-1. Caching Leaderboard & Improve sql query code !.. there are lots of request
-optional-> Background Task like update score
-2. messages in games
 
 next task->
 1. improve UI AND UX GOOD BY CLAUDE.. icon and nice ui
 2. image compression and games images adding
 
-
-NOTE->
-1. handle last_played timestamp
 
 
 

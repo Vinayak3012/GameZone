@@ -5,12 +5,7 @@ import Heatmap from "../components/Heatmap";
 
 // import Heatmap from "../components/Heatmap"; // use later
 
-export default function Profile({
-  user,
-  setMessage,
-  setGameLoading,
-  setErrorMessage,
-}) {
+export default function Profile({ user, setGameLoading, setErrorMessage }) {
   const [profileData, setProfileData] = useState(null);
   const navigate = useNavigate();
 
@@ -91,7 +86,6 @@ export default function Profile({
 
     return result.trim();
   }
-  console.log(profileData);
 
   if (!profileData) return <div>Loading...</div>;
 
@@ -120,13 +114,32 @@ export default function Profile({
 
             <div className="space-y-3 text-sm">
               <p>
-                <span className="text-gray-400">Username:</span>{" "}
+                <span className="text-gray-400">Username: </span>{" "}
                 <span className="font-semibold">{profileData.username}</span>
               </p>
 
               <p>
-                <span className="text-gray-400">User ID:</span>{" "}
-                <span className="font-semibold">{profileData.userId}</span>
+                <span className="text-gray-400">User ID: </span>{" "}
+                <span className="font-semibold">{profileData.userId + 999}</span>
+              </p>
+              <p>
+                <span className="text-gray-400">Total Active Days: </span>{" "}
+                <span className="font-semibold">
+                  {profileData.totalActiveDays}
+                </span>
+              </p>
+              <p>
+                <span className="text-gray-400">Current Streak:</span>{" "}
+                <span className="font-semibold">
+                  {profileData.currentStreak}
+                </span>
+              </p>
+
+              <p>
+                <span className="text-gray-400">Longest Streak:</span>{" "}
+                <span className="font-semibold">
+                  {profileData.longestStreak}
+                </span>
               </p>
             </div>
 

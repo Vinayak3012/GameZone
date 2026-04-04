@@ -10,7 +10,7 @@ export default function Navbar({ options }) {
       <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
         {/* Logo */}
         <div
-          onClick={() => navigate("/")}
+          onClick={() => navigate("/games")}
           className="text-2xl font-extrabold tracking-wider bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent cursor-pointer"
         >
           GameZone
@@ -19,6 +19,13 @@ export default function Navbar({ options }) {
         {/* Desktop Buttons */}
         <div className="hidden md:flex items-center gap-4">
           {/* Extra Button (Example: Dashboard) */}
+          <button
+            onClick={() => navigate("/")}
+            className="px-5 py-2 rounded-lg bg-slate-800 border border-purple-500/40 hover:shadow-[0_0_12px_rgba(168,85,247,0.6)] transition-all duration-300"
+          >
+            Daily Challenge
+          </button>
+          
           <button
             onClick={() => navigate("/games")}
             className="px-5 py-2 rounded-lg bg-slate-800 border border-purple-500/40 hover:shadow-[0_0_12px_rgba(168,85,247,0.6)] transition-all duration-300"

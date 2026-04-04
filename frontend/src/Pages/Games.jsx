@@ -5,6 +5,11 @@ import { generatePuzzleMemory } from "../utils/game/MemoryFlash";
 import { generateCardPuzzle } from "../utils/game/FlipCards";
 import { generateGuessNumber } from "../utils/game/GuessSingleNumber";
 import SingleGame from "../components/SingleGame";
+import MemorizePattern from "../assets/MemorizePattern.webp";
+import NumberMatrix from "../assets/NumberMatrix.webp";
+import MemoryFlip from "../assets/MemoryFlip.webp";
+import ObjectP from "../assets/ObjectP.webp";
+import GuessSingleNumber from "../assets/UniqueNumber.webp";
 
 export default function Games() {
   let [screen, setScreen] = useState("games");
@@ -57,37 +62,37 @@ export default function Games() {
       bg-gradient-to-r from-cyan-400 to-purple-500 
       bg-clip-text text-transparent"
           >
-            🎮 Choose Your Game
+            🎮 Games
           </h1>
 
           {/* Game Grid */}
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl w-full">
+          <div className="grid md:grid-cols-3 gap-8 max-w-6xl w-full mb-10">
             {/* Game Card */}
             {[
               {
                 title: "Number Matrix",
                 key: "number-matrix",
-                // img: "/images/number.png",
+                img: NumberMatrix,
               },
               {
                 title: "Pattern Match",
                 key: "object-pattern-match",
-                // img: "/images/pattern.png",
+                img: ObjectP,
               },
               {
                 title: "Memory Flash",
                 key: "memory-flash",
-                // img: "/images/memory.png",
+                img: MemorizePattern,
               },
               {
                 title: "Flip Cards",
                 key: "flip-cards",
-                // img: "/images/flip.png",
+                img: MemoryFlip,
               },
               {
                 title: "Unique Number",
                 key: "guess-single-number",
-                // img: "/images/unique.png",
+                img: GuessSingleNumber,
               },
             ].map((game, index) => (
               <div
@@ -100,9 +105,9 @@ export default function Games() {
               >
                 {/* Image */}
                 <img
-                  //   src={game.img}
+                  src={game.img}
                   alt={game.title}
-                  className="w-24 h-24 object-contain mb-4"
+                  className="w-50 h-50 object-contain mb-4"
                 />
 
                 {/* Title */}

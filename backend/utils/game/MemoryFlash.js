@@ -25,7 +25,6 @@ function generatePuzzleMemory(level) {
   randomColSwift(grid, countCol, size);
   let ans = grid.map((el) => [...el]);
   puzzle.ans = ans;
-  console.log(puzzle);
   return puzzle;
 }
 

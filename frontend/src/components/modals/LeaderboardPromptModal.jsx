@@ -1,4 +1,4 @@
-import leaderboard from "../../assets/leaderboard.png";
+import leaderboard from "../../assets/leaderboard.webp";
 import { useNavigate } from "react-router-dom";
 
 export default function LeaderboardPromptModal({ setScreen }) {

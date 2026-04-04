@@ -32,9 +32,3 @@ export const deleteUser = async (id) => {
   const db = await initDB();
   await db.delete("users", id);
 };
-
-export const getAllUser = async () => {
-  const db = await initDB();
-  const res = await db.getAll(STORE_NAME);
-  console.log(res);
-};

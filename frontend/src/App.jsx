@@ -48,7 +48,6 @@ function App() {
     checkUser();
   }, [loading, user]);
 
-  // console.log(user);
   const handleLogout = async () => {
     setGameLoading(true);
     await signOut(auth);
@@ -88,7 +87,6 @@ function App() {
           element={
             <Profile
               user={user}
-              setMessage={setMessage}
               setGameLoading={setGameLoading}
               setErrorMessage={setErrorMessage}
             />
@@ -119,7 +117,6 @@ function App() {
           element={
             <Leaderboard
               user={user}
-              setMessage={setMessage}
               setGameLoading={setGameLoading}
               setErrorMessage={setErrorMessage}
             />

@@ -1,11 +1,11 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-
 const app = express();
 
 //utils
 const ExpressError = require("./utils/expressError");
+const pool = require("./config/db");
 
 //routes
 const userRoutes = require("./routes/user");
@@ -25,6 +25,7 @@ app.use(express.json());
 app.use("/api/", userRoutes);
 app.use("/api/leaderboards/", leaderboardRoutes);
 app.use("/api/daily-challenges/", dailyChallengeRoutes);
+
 
 app.use((req, res, next) => {
   return next(new ExpressError(404, "Route Not Found!"));

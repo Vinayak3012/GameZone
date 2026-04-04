@@ -1,15 +1,15 @@
-import bottom from "../../assets/game/bottom.jpg";
-import cat from "../../assets/game/cat.jpg";
-import cow from "../../assets/game/cow.jpg";
-import dog from "../../assets/game/dog.jpg";
-import left from "../../assets/game/left.png";
-import lotus from "../../assets/game/lotus.jpg";
-import mogra from "../../assets/game/mogra.jpg";
-import rat from "../../assets/game/rat.jpg";
-import right from "../../assets/game/right.jpg";
-import rose from "../../assets/game/rose.jpg";
-import sunflower from "../../assets/game/sunflower.jpg";
-import top from "../../assets/game/top.jpg";
+import bottom from "../../assets/game/bottom.webp";
+import cat from "../../assets/game/cat.webp";
+import cow from "../../assets/game/cow.webp";
+import dog from "../../assets/game/dog.webp";
+import left from "../../assets/game/left.webp";
+import lotus from "../../assets/game/lotus.webp";
+import mogra from "../../assets/game/mogra.webp";
+import rat from "../../assets/game/rat.webp";
+import right from "../../assets/game/right.webp";
+import rose from "../../assets/game/rose.webp";
+import sunflower from "../../assets/game/sunflower.webp";
+import top from "../../assets/game/top.webp";
 
 const images = {
   bottom,
