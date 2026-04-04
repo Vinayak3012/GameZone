@@ -51,7 +51,7 @@ export default function GuessNumber({ options, puzzle }) {
   const gridCols = Math.ceil(Math.sqrt(puzzle.mat.length));
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center text-white">
+    <div className="w-full h-full flex flex-col items-center justify-center text-white gap-2">
       {message && (
         <div>
           <PuzzleMessage message={message} setMessage={setMessage} />
@@ -69,26 +69,25 @@ export default function GuessNumber({ options, puzzle }) {
       )}
 
       {/* Title */}
-      <h2 className="text-xl font-bold mb-4 text-cyan-400 text-center">
-        Find the Unique Number
+      <h2 className="text-xl font-bold mb-4 bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent text-center">
+        🔍 Find the Unique Number
       </h2>
 
       {/* Puzzle Grid */}
       <div
-        className="grid gap-3 mb-6"
+        className="relative grid gap-3 mb-6"
         style={{ gridTemplateColumns: `repeat(${gridCols}, 1fr)` }}
       >
         {showPuzzle &&
           userMat.map((el, index) => (
             <div
               key={index}
-              className={`w-14 h-14 md:w-16 md:h-16 flex items-center justify-center 
-            rounded-lg font-bold text-lg transition-all duration-300
-            ${
-              showPuzzle
-                ? "bg-indigo-700 text-white shadow-md scale-105"
-                : "bg-gray-800 text-gray-300"
-            }`}
+              className="w-14 h-14 md:w-16 md:h-16 flex items-center justify-center
+                rounded-xl font-bold text-lg
+                bg-gradient-to-br from-purple-600/80 to-indigo-700/80
+                border border-purple-400/30
+                shadow-[0_0_12px_rgba(139,92,246,0.3)]
+                text-white"
             >
               {el}
             </div>
@@ -99,23 +98,30 @@ export default function GuessNumber({ options, puzzle }) {
       {/* Answer Input */}
       {!showPuzzle && (
         <div className="flex flex-col items-center gap-4">
+          <p className="text-slate-400 text-sm">
+            Enter the number that appeared only once:
+          </p>
           <input
             type="number"
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
-            placeholder="Enter unique number"
-            className="w-48 px-4 py-2 rounded-lg bg-gray-900 border border-gray-700 
-            focus:outline-none focus:border-cyan-400 text-center"
+            placeholder="Your answer..."
+            className="w-52 px-4 py-3 rounded-xl
+              bg-slate-800/80 border border-slate-700
+              focus:border-cyan-500/70 focus:ring-1 focus:ring-cyan-500/30
+              text-center text-white text-lg font-bold
+              outline-none transition-all duration-300"
           />
 
           <button
             onClick={onLock}
-            className="px-6 py-2 rounded-lg font-semibold text-sm 
-            bg-gradient-to-r from-cyan-500 to-purple-600 
-            hover:scale-105 hover:shadow-[0_0_15px_rgba(139,92,246,0.6)] 
-            transition-all"
+            className="px-8 py-2.5 rounded-xl font-bold text-sm
+              bg-gradient-to-r from-cyan-500 to-purple-600
+              hover:from-purple-500 hover:to-cyan-500
+              hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.6)]
+              transition-all duration-300"
           >
-            Lock Answer
+            🔒 Lock Answer
           </button>
         </div>
       )}

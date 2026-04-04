@@ -71,14 +71,13 @@ export default function FlipCard({ options, puzzle }) {
         return setErrorMessage("Flip all cards!");
       }
     }
-    // setMessage(" Perfect Match!");
     options.checkScore();
   }
 
   const gridCols = Math.ceil(Math.sqrt(userMat.length));
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center">
+    <div className="w-full h-full flex flex-col items-center justify-center gap-2">
       {/* Message */}
       {message && (
         <div>
@@ -97,19 +96,25 @@ export default function FlipCard({ options, puzzle }) {
       )}
 
       {/* Title */}
-      <h2 className="text-xl font-bold mb-4 text-cyan-400">Memory Flip</h2>
+      <h2 className="text-xl font-bold mb-3 bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+        🃏 Memory Flip
+      </h2>
 
       {/* Preview */}
       {showPuzzle && (
         <div
-          className="grid gap-3"
+          className="relative grid gap-3"
           style={{ gridTemplateColumns: `repeat(${gridCols}, 1fr)` }}
         >
           {userMat.map((el, index) => (
             <div
               key={index}
-              className="w-14 h-14 md:w-16 md:h-16 flex items-center justify-center 
-              rounded-lg bg-indigo-600 text-sm font-bold shadow"
+              className="w-14 h-14 md:w-16 md:h-16 flex items-center justify-center
+                rounded-xl font-bold text-lg
+                bg-gradient-to-br from-purple-600/80 to-cyan-600/80
+                border border-purple-400/30
+                shadow-[0_0_12px_rgba(139,92,246,0.3)]
+                text-white"
             >
               {el.mat}
             </div>
@@ -138,14 +143,20 @@ export default function FlipCard({ options, puzzle }) {
                 style={{ transformStyle: "preserve-3d" }}
               >
                 {/* Front */}
-                <div className="absolute w-full h-full bg-gray-800 rounded-lg flex items-center justify-center backface-hidden text-sm">
+                <div
+                  className="absolute w-full h-full bg-slate-700/80 border border-slate-600
+                  rounded-xl flex items-center justify-center backface-hidden text-xl
+                  hover:border-purple-500/50 hover:bg-slate-700 transition-colors"
+                >
                   ?
                 </div>
 
                 {/* Back */}
                 <div
-                  className="absolute w-full h-full bg-gradient-to-br from-cyan-500 to-purple-600 
-                  rounded-lg flex items-center justify-center text-sm font-bold rotate-y-180"
+                  className="absolute w-full h-full bg-gradient-to-br from-cyan-500 to-purple-600
+                    border border-cyan-400/40
+                    rounded-xl flex items-center justify-center text-lg font-bold rotate-y-180
+                    shadow-[0_0_15px_rgba(0,255,255,0.3)]"
                   style={{ backfaceVisibility: "hidden" }}
                 >
                   {el.mat}
@@ -160,11 +171,13 @@ export default function FlipCard({ options, puzzle }) {
       {!showPuzzle && (
         <button
           onClick={checkPuzzleAnswer}
-          className="mt-6 px-6 py-2 rounded-lg font-semibold text-sm 
-          bg-gradient-to-r from-cyan-500 to-purple-600 
-          hover:scale-105 transition-all"
+          className="mt-5 px-8 py-2.5 rounded-xl font-bold text-sm
+            bg-gradient-to-r from-cyan-500 to-purple-600
+            hover:from-purple-500 hover:to-cyan-500
+            hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.6)]
+            transition-all duration-300"
         >
-          Check
+          ✅ Check Match
         </button>
       )}
     </div>
