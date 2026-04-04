@@ -12,14 +12,14 @@ const userRoutes = require("./routes/user");
 const leaderboardRoutes = require("./routes/leaderboard");
 const dailyChallengeRoutes = require("./routes/dailyChallenge");
 
-let corsOption = {
-  origin: "https://project-o5790.vercel.app", // Allow only requests from this origin
-  methods: "GET,POST,PUT,PATCH", // Allow only these methods
-  allowedHeaders: ["Content-Type", "Authorization"], // Allow only these headers
+const corsOptions = {
+  origin: ["https://project-o5790.vercel.app"], // array is better
+  methods: ["GET", "POST", "PUT", "PATCH"], // use array
+  credentials: true, // important if using cookies/auth
 };
 
 //middlewares
-app.use(cors(corsOption));
+app.use(cors(corsOptions));
 app.use(express.json());
 
 app.get("/", (req, res) => {
