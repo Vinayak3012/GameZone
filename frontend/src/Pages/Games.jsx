@@ -50,92 +50,138 @@ export default function Games() {
   }
 
   return (
-    <div
-      className="min-h-screen 
-    bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white mt-25"
-    >
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white relative overflow-hidden">
+      {/* Ambient glow orbs */}
+      <div className="absolute top-20 left-10 w-80 h-80 bg-purple-600/10 rounded-full blur-[100px] pointer-events-none"></div>
+      <div className="absolute bottom-20 right-10 w-80 h-80 bg-cyan-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+
       {screen === "games" && (
-        <div className="flex flex-col items-center justify-center px-6 ">
+        <div className="flex flex-col items-center justify-center px-6 pt-28 pb-16 relative z-10">
           {/* Title */}
-          <h1
-            className="text-4xl font-extrabold mb-12
-      bg-gradient-to-r from-cyan-400 to-purple-500 
-      bg-clip-text text-transparent"
-          >
-            🎮 Games
-          </h1>
+          <div className="text-center mb-14">
+            <h1
+              className="text-5xl font-black mb-3
+              bg-gradient-to-r from-cyan-400 via-purple-400 to-cyan-400
+              bg-clip-text text-transparent tracking-tight"
+            >
+              🕹️ Game Library
+            </h1>
+            <p className="text-slate-500 text-sm tracking-widest uppercase">
+              Choose your challenge
+            </p>
+          </div>
 
           {/* Game Grid */}
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl w-full mb-10">
-            {/* Game Card */}
+          <div className="grid md:grid-cols-3 gap-6 max-w-5xl w-full mb-10">
             {[
               {
                 title: "Number Matrix",
                 key: "number-matrix",
                 img: NumberMatrix,
+                desc: "Fill the grid without duplicates",
+                tag: "Logic",
+                tagColor: "cyan",
               },
               {
                 title: "Pattern Match",
                 key: "object-pattern-match",
                 img: ObjectP,
+                desc: "Find the correct pattern match",
+                tag: "Visual",
+                tagColor: "purple",
               },
               {
                 title: "Memory Flash",
                 key: "memory-flash",
                 img: MemorizePattern,
+                desc: "Memorize and recreate the grid",
+                tag: "Memory",
+                tagColor: "pink",
               },
               {
                 title: "Flip Cards",
                 key: "flip-cards",
                 img: MemoryFlip,
+                desc: "Match all pairs using memory",
+                tag: "Memory",
+                tagColor: "yellow",
               },
               {
                 title: "Unique Number",
                 key: "guess-single-number",
                 img: GuessSingleNumber,
+                desc: "Find the number appearing once",
+                tag: "Focus",
+                tagColor: "green",
               },
             ].map((game, index) => (
               <div
                 key={index}
-                className="bg-slate-900/70 backdrop-blur-lg 
-            border border-purple-500/20 
-            rounded-2xl p-5 
-            hover:scale-105 hover:shadow-[0_0_30px_rgba(139,92,246,0.5)]
-            transition-all duration-300 flex flex-col items-center"
+                className="group relative bg-slate-900/70 backdrop-blur-lg
+                  border border-purple-500/20
+                  rounded-2xl overflow-hidden
+                  hover:border-purple-400/50
+                  hover:shadow-[0_0_40px_rgba(139,92,246,0.25)]
+                  transition-all duration-400 flex flex-col"
               >
+                {/* Tag */}
+                <div className="absolute top-3 right-3 z-10">
+                  <span
+                    className={`text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-widest
+                    ${game.tagColor === "cyan" ? "bg-cyan-500/20 text-cyan-400 border border-cyan-500/30" : ""}
+                    ${game.tagColor === "purple" ? "bg-purple-500/20 text-purple-400 border border-purple-500/30" : ""}
+                    ${game.tagColor === "pink" ? "bg-pink-500/20 text-pink-400 border border-pink-500/30" : ""}
+                    ${game.tagColor === "yellow" ? "bg-yellow-500/20 text-yellow-400 border border-yellow-500/30" : ""}
+                    ${game.tagColor === "green" ? "bg-green-500/20 text-green-400 border border-green-500/30" : ""}
+                  `}
+                  >
+                    {game.tag}
+                  </span>
+                </div>
+
                 {/* Image */}
-                <img
-                  src={game.img}
-                  alt={game.title}
-                  className="w-50 h-50 object-contain mb-4"
-                />
+                <div className="relative overflow-hidden bg-slate-800/50 p-6 flex justify-center items-center border-b border-slate-700/40">
+                  <img
+                    src={game.img}
+                    alt={game.title}
+                    className="w-36 h-36 object-contain group-hover:scale-110 transition-transform duration-500"
+                  />
+                </div>
 
-                {/* Title */}
-                <p className="text-lg font-semibold mb-3 text-center">
-                  {game.title}
-                </p>
+                {/* Content */}
+                <div className="p-5 flex flex-col flex-1">
+                  <p className="text-base font-bold mb-1 text-white">
+                    {game.title}
+                  </p>
+                  <p className="text-xs text-slate-500 mb-4 flex-1">
+                    {game.desc}
+                  </p>
 
-                {/* Level Select */}
-                <select
-                  className="w-full mb-3 bg-slate-800 text-white px-3 py-2 rounded-lg
-              focus:outline-none focus:ring-2 focus:ring-cyan-400"
-                  onChange={(e) => setLevel(Number(e.target.value))}
-                >
-                  <option value="0">Easy</option>
-                  <option value="1">Medium</option>
-                  <option value="2">Hard</option>
-                </select>
+                  {/* Level Select */}
+                  <select
+                    className="w-full mb-3 bg-slate-800/80 text-slate-300 text-sm px-3 py-2.5 rounded-xl
+                      border border-slate-700 focus:outline-none focus:border-purple-500/70
+                      focus:ring-1 focus:ring-purple-500/40 transition-all cursor-pointer"
+                    onChange={(e) => setLevel(Number(e.target.value))}
+                  >
+                    <option value="0">🟢 Easy</option>
+                    <option value="1">🟡 Medium</option>
+                    <option value="2">🔴 Hard</option>
+                  </select>
 
-                {/* Button */}
-                <button
-                  onClick={() => handleStartGame(game.key)}
-                  className="w-full py-2 rounded-lg font-semibold
-              bg-gradient-to-r from-purple-500 to-cyan-500
-              hover:shadow-[0_0_20px_rgba(0,255,255,0.6)]
-              transition-all"
-                >
-                  Play
-                </button>
+                  {/* Button */}
+                  <button
+                    onClick={() => handleStartGame(game.key)}
+                    className="w-full py-2.5 rounded-xl font-bold text-sm
+                      bg-gradient-to-r from-purple-500 to-cyan-500
+                      hover:from-cyan-500 hover:to-purple-500
+                      hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]
+                      hover:scale-[1.02]
+                      transition-all duration-300"
+                  >
+                    ▶ Play Now
+                  </button>
+                </div>
               </div>
             ))}
           </div>

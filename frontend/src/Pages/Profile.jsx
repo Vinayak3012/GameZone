@@ -3,8 +3,6 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Heatmap from "../components/Heatmap";
 
-// import Heatmap from "../components/Heatmap"; // use later
-
 export default function Profile({ user, setGameLoading, setErrorMessage }) {
   const [profileData, setProfileData] = useState(null);
   const navigate = useNavigate();
@@ -34,7 +32,7 @@ export default function Profile({ user, setGameLoading, setErrorMessage }) {
             return {
               date: new Date(el.play_date).toLocaleDateString("en-CA", {
                 timeZone: "Asia/Kolkata",
-              }), //postgres format date back to ISO format.. simpler way--> local (kolkata) date I changed when add daily score back to standard format... Problem: (daily score table) 03-04-2024 to (after fetching from db) 02-04-2024 20:30:00.000Z
+              }),
               count: 1,
             };
           });
@@ -61,7 +59,6 @@ export default function Profile({ user, setGameLoading, setErrorMessage }) {
           navigate("/");
         }
       } catch (error) {
-        // console.error("Error fetching profile:", error);
         setErrorMessage("Error fetching profile. Try again later.");
       } finally {
         setGameLoading(false);
@@ -93,94 +90,138 @@ export default function Profile({ user, setGameLoading, setErrorMessage }) {
   if (!profileData) return <div>Loading...</div>;
 
   return (
-    <div>
-      <div className="min-h-screen text-white px-6 pt-28 max-w-7xl mx-auto pb-20">
-        {/* Title */}
-        <h1
-          className="text-4xl font-extrabold mb-5
-            bg-gradient-to-r from-cyan-400 to-purple-500 
-            bg-clip-text text-transparent"
-        >
-          Profile
-        </h1>
+    <div className="min-h-screen bg-slate-950 relative overflow-hidden">
+      {/* Ambient glows */}
+      <div className="absolute top-20 left-0 w-96 h-96 bg-purple-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-cyan-500/8 rounded-full blur-[120px] pointer-events-none"></div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="relative z-10 min-h-screen text-white px-6 pt-28 max-w-7xl mx-auto pb-20">
+        {/* Title */}
+        <div className="mb-8">
+          <h1
+            className="text-4xl font-black
+            bg-gradient-to-r from-cyan-400 to-purple-500
+            bg-clip-text text-transparent"
+          >
+            👤 Profile
+          </h1>
+          <p className="text-slate-500 text-sm mt-1">
+            Your gaming statistics & activity
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* ================= LEFT PANEL ================= */}
           <div
-            className="bg-slate-900/70 backdrop-blur-lg 
-            border border-purple-500/20 rounded-2xl p-6 
-            shadow-[0_0_30px_rgba(168,85,247,0.15)]"
+            className="bg-slate-900/70 backdrop-blur-lg
+            border border-purple-500/20 rounded-2xl p-6
+            shadow-[0_0_30px_rgba(168,85,247,0.1)]"
           >
-            <h2 className="text-xl font-semibold mb-4 text-cyan-400">
+            {/* Avatar placeholder */}
+            <div className="flex items-center gap-4 mb-6 pb-6 border-b border-slate-800">
+              <div
+                className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-cyan-500
+                flex items-center justify-center text-2xl font-black shadow-[0_0_20px_rgba(139,92,246,0.4)]"
+              >
+                {profileData.username?.[0]?.toUpperCase() || "?"}
+              </div>
+              <div>
+                <p className="font-bold text-white">{profileData.username}</p>
+                <p className="text-xs text-slate-500">
+                  ID: #{profileData.userId + 999}
+                </p>
+              </div>
+            </div>
+
+            <h2 className="text-sm font-bold mb-4 text-cyan-400 uppercase tracking-widest">
               User Info
             </h2>
 
-            <div className="space-y-3 text-sm">
-              <p>
-                <span className="text-gray-400">Username: </span>{" "}
-                <span className="font-semibold">{profileData.username}</span>
-              </p>
-
-              <p>
-                <span className="text-gray-400">User ID: </span>{" "}
-                <span className="font-semibold">
-                  {profileData.userId + 999}
-                </span>
-              </p>
-              <p>
-                <span className="text-gray-400">Total Active Days: </span>{" "}
-                <span className="font-semibold">
-                  {profileData.totalActiveDays}
-                </span>
-              </p>
-              <p>
-                <span className="text-gray-400">Current Streak:</span>{" "}
-                <span className="font-semibold">
-                  {profileData.currentStreak}
-                </span>
-              </p>
-
-              <p>
-                <span className="text-gray-400">Longest Streak:</span>{" "}
-                <span className="font-semibold">
-                  {profileData.longestStreak}
-                </span>
-              </p>
+            <div className="space-y-3 text-sm mb-6">
+              {[
+                {
+                  label: "Total Active Days",
+                  value: profileData.totalActiveDays,
+                  icon: "📅",
+                },
+                {
+                  label: "Current Streak",
+                  value: `${profileData.currentStreak} 🔥`,
+                  icon: "⚡",
+                },
+                {
+                  label: "Longest Streak",
+                  value: profileData.longestStreak,
+                  icon: "🏅",
+                },
+              ].map((item, i) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-between bg-slate-800/50 rounded-xl px-4 py-3"
+                >
+                  <span className="text-slate-400 text-xs">
+                    {item.icon} {item.label}
+                  </span>
+                  <span className="font-bold text-white text-sm">
+                    {item.value}
+                  </span>
+                </div>
+              ))}
             </div>
 
             {/* Divider */}
-            <div className="my-6 border-t border-gray-700"></div>
+            <div className="my-5 border-t border-slate-800"></div>
 
-            <h3 className="text-lg font-semibold mb-4 text-purple-400">
+            <h3 className="text-sm font-bold mb-4 text-purple-400 uppercase tracking-widest">
               Game Stats
             </h3>
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-2 gap-4 text-center">
-              <div className="bg-slate-800 p-4 rounded-xl">
-                <p className="text-gray-400 text-xs">Total Points</p>
-                <p className="text-lg font-bold text-yellow-400">
+            <div className="grid grid-cols-2 gap-3">
+              <div
+                className="bg-slate-800/60 border border-yellow-500/20 p-4 rounded-xl text-center
+                hover:border-yellow-400/40 transition-all"
+              >
+                <p className="text-slate-500 text-[10px] uppercase tracking-widest mb-1">
+                  Total Points
+                </p>
+                <p className="text-xl font-black text-yellow-400">
                   {profileData.totalPoints}
                 </p>
               </div>
 
-              <div className="bg-slate-800 p-4 rounded-xl">
-                <p className="text-gray-400 text-xs">Avg Time</p>
-                <p className="text-lg font-bold text-cyan-400">
+              <div
+                className="bg-slate-800/60 border border-cyan-500/20 p-4 rounded-xl text-center
+                hover:border-cyan-400/40 transition-all"
+              >
+                <p className="text-slate-500 text-[10px] uppercase tracking-widest mb-1">
+                  Avg Time
+                </p>
+                <p className="text-sm font-bold text-cyan-400 leading-tight mt-1">
                   {formatTime(profileData.avgTime)}
                 </p>
               </div>
 
-              <div className="bg-slate-800 p-4 rounded-xl">
-                <p className="text-gray-400 text-xs">Solved</p>
-                <p className="text-lg font-bold text-green-400">
+              <div
+                className="bg-slate-800/60 border border-green-500/20 p-4 rounded-xl text-center
+                hover:border-green-400/40 transition-all"
+              >
+                <p className="text-slate-500 text-[10px] uppercase tracking-widest mb-1">
+                  Solved
+                </p>
+                <p className="text-xl font-black text-green-400">
                   {profileData.puzzleSolvedCount}
                 </p>
               </div>
 
-              <div className="bg-slate-800 p-4 rounded-xl">
-                <p className="text-gray-400 text-xs">Total Puzzles</p>
-                <p className="text-lg font-bold text-purple-400">
+              <div
+                className="bg-slate-800/60 border border-purple-500/20 p-4 rounded-xl text-center
+                hover:border-purple-400/40 transition-all"
+              >
+                <p className="text-slate-500 text-[10px] uppercase tracking-widest mb-1">
+                  Total Puzzles
+                </p>
+                <p className="text-xl font-black text-purple-400">
                   {profileData.totalPuzzleCount}
                 </p>
               </div>
@@ -188,68 +229,79 @@ export default function Profile({ user, setGameLoading, setErrorMessage }) {
           </div>
 
           {/* ================= RIGHT PANEL ================= */}
-          <div className="lg:col-span-2 flex flex-col gap-8">
+          <div className="lg:col-span-2 flex flex-col gap-6">
             {/* -------- HEATMAP -------- */}
-
             <div
-              className="bg-slate-900/70 backdrop-blur-lg 
-            border border-cyan-500/20 rounded-2xl p-6 
-            shadow-[0_0_30px_rgba(0,255,255,0.1)]
-            min-w-0 overflow-auto no-scrollbar"
+              className="bg-slate-900/70 backdrop-blur-lg
+              border border-cyan-500/20 rounded-2xl p-6
+              shadow-[0_0_25px_rgba(0,255,255,0.08)]
+              min-w-0 overflow-auto no-scrollbar"
             >
-              <h3 className="text-lg font-semibold mb-4 text-cyan-400">
-                Daily Challenge Streak
+              <h3 className="text-sm font-bold mb-5 text-cyan-400 uppercase tracking-widest flex items-center gap-2">
+                <span>🔥</span> Daily Challenge Streak
               </h3>
               <Heatmap activity={profileData.activity} />
             </div>
 
             {/* -------- RECENT ACTIVITY -------- */}
             <div
-              className="bg-slate-900/70 backdrop-blur-lg 
-            border border-purple-500/20 rounded-2xl p-6 
-            shadow-[0_0_30px_rgba(168,85,247,0.15)] no-scrollbar"
+              className="bg-slate-900/70 backdrop-blur-lg
+              border border-purple-500/20 rounded-2xl p-6
+              shadow-[0_0_25px_rgba(168,85,247,0.1)] no-scrollbar flex-1"
             >
-              <h3 className="text-lg font-semibold mb-6 text-purple-400">
-                Recent Activity
+              <h3 className="text-sm font-bold mb-5 text-purple-400 uppercase tracking-widest flex items-center gap-2">
+                <span>📊</span> Recent Activity
               </h3>
 
-              <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2 no-scrollbar">
+              <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1 no-scrollbar">
                 {profileData.lastPlayedPuzzleActivity.map((item, index) => (
                   <div
                     key={index}
-                    className="bg-slate-800 rounded-xl p-4 
-                border border-slate-700
-                hover:scale-[1.02] hover:shadow-[0_0_15px_rgba(139,92,246,0.4)]
-                transition-all duration-300"
+                    className="bg-slate-800/60 rounded-xl p-4
+                      border border-slate-700/50
+                      hover:border-purple-500/40
+                      hover:shadow-[0_0_15px_rgba(139,92,246,0.2)]
+                      hover:scale-[1.01]
+                      transition-all duration-300"
                   >
                     <div className="grid grid-cols-2 gap-2 text-sm">
-                      <p>
-                        <span className="text-gray-400">Puzzle:</span>{" "}
-                        {item.puzzleId}
-                      </p>
+                      <div className="flex items-center gap-2">
+                        <span className="text-slate-500 text-xs">
+                          🧩 Puzzle
+                        </span>
+                        <span className="text-slate-300 text-xs font-mono truncate">
+                          {item.puzzleId}
+                        </span>
+                      </div>
 
-                      <p>
-                        <span className="text-gray-400">Score:</span>{" "}
-                        <span className="text-yellow-400 font-semibold">
+                      <div className="flex items-center gap-2">
+                        <span className="text-slate-500 text-xs">Score</span>
+                        <span className="text-yellow-400 font-bold text-sm">
                           {item.score}
                         </span>
-                      </p>
+                      </div>
 
-                      <p>
-                        <span className="text-gray-400">Time:</span>{" "}
-                        {formatTime(item.timeTaken)}
-                      </p>
+                      <div className="flex items-center gap-2">
+                        <span className="text-slate-500 text-xs">⏱</span>
+                        <span className="text-slate-300 text-xs font-mono">
+                          {formatTime(item.timeTaken)}
+                        </span>
+                      </div>
 
-                      <p>
-                        <span className="text-gray-400">Status:</span>{" "}
+                      <div className="flex items-center gap-2">
+                        <span className="text-slate-500 text-xs">Status</span>
                         {item.isFullyCompleted ? (
-                          <span className="text-green-400">Completed</span>
+                          <span className="text-green-400 text-xs font-semibold">
+                            ✅ Completed
+                          </span>
                         ) : (
-                          <span className="text-red-400">Partial</span>
+                          <span className="text-red-400 text-xs font-semibold">
+                            ❌ Partial
+                          </span>
                         )}
-                      </p>
+                      </div>
 
-                      <p className="col-span-2 text-gray-500 text-xs mt-1">
+                      <p className="col-span-2 text-slate-600 text-[10px] mt-1 font-mono">
                         {new Date(item.date)
                           .toUTCString()
                           .split(" ")
