@@ -100,6 +100,8 @@ export default function FlipCard({ options, puzzle }) {
         🃏 Memory Flip
       </h2>
 
+      {showPuzzle && <CircularTimer timeLeft={timeLeft} total={5} />}
+
       {/* Preview */}
       {showPuzzle && (
         <div
@@ -119,8 +121,6 @@ export default function FlipCard({ options, puzzle }) {
               {el.mat}
             </div>
           ))}
-
-          {<CircularTimer timeLeft={timeLeft} total={5} />}
         </div>
       )}
 

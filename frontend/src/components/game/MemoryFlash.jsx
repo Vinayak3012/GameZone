@@ -106,6 +106,8 @@ export default function MemoryFlash({ options, puzzle }) {
         {showPuzzle ? "Memorize the Pattern" : "Recreate the Pattern"}
       </h2>
 
+      {showPuzzle && <CircularTimer timeLeft={timeLeft} total={10} />}
+
       {/* GRID */}
       <div
         className="grid gap-3"
@@ -142,8 +144,6 @@ export default function MemoryFlash({ options, puzzle }) {
           }),
         )}
       </div>
-
-      {showPuzzle && <CircularTimer timeLeft={timeLeft} total={10} />}
 
       {/* Legend (helps user remember colors) */}
       <div className="flex gap-3 mt-6 flex-wrap justify-center">

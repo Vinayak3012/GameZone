@@ -73,6 +73,8 @@ export default function GuessNumber({ options, puzzle }) {
         🔍 Find the Unique Number
       </h2>
 
+      {showPuzzle && <CircularTimer timeLeft={timeLeft} total={7} />}
+
       {/* Puzzle Grid */}
       <div
         className="relative grid gap-3 mb-6"
@@ -92,7 +94,6 @@ export default function GuessNumber({ options, puzzle }) {
               {el}
             </div>
           ))}
-        {showPuzzle && <CircularTimer timeLeft={timeLeft} total={7} />}
       </div>
 
       {/* Answer Input */}
