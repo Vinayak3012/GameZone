@@ -159,14 +159,15 @@ export default function Games() {
 
                   {/* Level Select */}
                   <select
+                    value={level}
                     className="w-full mb-3 bg-slate-800/80 text-slate-300 text-sm px-3 py-2.5 rounded-xl
                       border border-slate-700 focus:outline-none focus:border-purple-500/70
                       focus:ring-1 focus:ring-purple-500/40 transition-all cursor-pointer"
                     onChange={(e) => setLevel(Number(e.target.value))}
                   >
-                    <option value="0">🟢 Easy</option>
-                    <option value="1">🟡 Medium</option>
-                    <option value="2">🔴 Hard</option>
+                    <option value={0}>🟢 Easy</option>
+                    <option value={1}>🟡 Medium</option>
+                    <option value={2}>🔴 Hard</option>
                   </select>
 
                   {/* Button */}
