@@ -36,7 +36,6 @@ export default function Login({ setMessage, setGameLoading, setErrorMessage }) {
     } catch (err) {
       setErrorMessage("User Does't Exist!");
       navigate("/register");
-      // console.log("Login Error = ", err);
     } finally {
       setGameLoading(false);
     }
@@ -59,7 +58,6 @@ export default function Login({ setMessage, setGameLoading, setErrorMessage }) {
       await sendEmailVerification(user);
       setMessage("Verification email sent again! Please check your inbox.");
     } catch (err) {
-      // console.log(err.message);
       setErrorMessage("Error sending email. Try again later.");
     }
     setShowVerification(false);
@@ -72,7 +70,6 @@ export default function Login({ setMessage, setGameLoading, setErrorMessage }) {
       const token = await user.getIdToken(true);
       await handleRegisterUser(token);
     } catch (err) {
-      // console.log(err.message);
       setErrorMessage("Error signing in with Google. Try again later.");
     }
   };
@@ -96,115 +93,140 @@ export default function Login({ setMessage, setGameLoading, setErrorMessage }) {
       }
     } catch (err) {
       setErrorMessage("Error registering user. Try again later.");
-      // console.log("User Registering error", err);
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center z-50">
+      {/* Ambient glows */}
+      <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-purple-600/15 rounded-full blur-[100px] pointer-events-none"></div>
+      <div className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-cyan-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+
       {/* Modal Card */}
       <div
-        className="relative w-full max-w-md mx-4 
-  bg-slate-900/80 backdrop-blur-xl 
-  border border-purple-500/30 
-  rounded-3xl shadow-[0_0_40px_rgba(168,85,247,0.2)] 
-  p-8 space-y-6 text-white"
+        className="relative w-full max-w-md mx-4
+        bg-slate-900/85 backdrop-blur-2xl
+        border border-purple-500/25
+        rounded-2xl shadow-[0_0_60px_rgba(168,85,247,0.2)]
+        p-8 space-y-5 text-white z-10"
       >
-        {/* Glow Effect Layer */}
-        <div className="absolute inset-0 rounded-3xl border border-cyan-400/20 pointer-events-none"></div>
+        {/* Glow Border Layer */}
+        <div className="absolute inset-0 rounded-2xl border border-cyan-400/10 pointer-events-none"></div>
 
         {/* Header */}
-        <div className="flex justify-between items-center border-b border-slate-700 pb-4">
-          <h2 className="text-2xl font-bold tracking-wide bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+        <div className="text-center pb-4 border-b border-slate-800">
+          <div className="text-3xl mb-2">🎮</div>
+          <h2 className="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
             Player Login
           </h2>
+          <p className="text-slate-500 text-xs mt-1">Sign in to your account</p>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleAuth} className="space-y-5">
+        <form onSubmit={handleAuth} className="space-y-4">
           {/* Email */}
-          <input
-            type="email"
-            placeholder="Email"
-            required
-            value={email}
-            autoComplete="username"
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl 
-        bg-slate-800 border border-slate-700 
-        focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/40
-        outline-none transition-all duration-300"
-          />
+          <div>
+            <label className="text-xs text-slate-500 uppercase tracking-widest mb-1.5 block">
+              Email
+            </label>
+            <input
+              type="email"
+              placeholder="your@email.com"
+              required
+              value={email}
+              autoComplete="username"
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl
+                bg-slate-800/80 border border-slate-700
+                text-white placeholder-slate-600 text-sm
+                focus:border-cyan-500/70 focus:ring-1 focus:ring-cyan-500/30
+                outline-none transition-all duration-300"
+            />
+          </div>
 
           {/* Password */}
-          <input
-            type="password"
-            placeholder="Password"
-            required
-            value={password}
-            autoComplete="current-password"
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl 
-        bg-slate-800 border border-slate-700 
-        focus:border-purple-400 focus:ring-2 focus:ring-purple-400/40
-        outline-none transition-all duration-300"
-          />
+          <div>
+            <label className="text-xs text-slate-500 uppercase tracking-widest mb-1.5 block">
+              Password
+            </label>
+            <input
+              type="password"
+              placeholder="••••••••"
+              required
+              value={password}
+              autoComplete="current-password"
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl
+                bg-slate-800/80 border border-slate-700
+                text-white placeholder-slate-600 text-sm
+                focus:border-purple-500/70 focus:ring-1 focus:ring-purple-500/30
+                outline-none transition-all duration-300"
+            />
+          </div>
 
           {/* Login Button */}
           <button
             type="submit"
-            className="w-full py-3 rounded-xl font-semibold text-lg
-        bg-gradient-to-r from-cyan-500 to-purple-600
-        hover:scale-105 hover:shadow-[0_0_25px_rgba(139,92,246,0.6)]
-        transition-all duration-300"
+            className="w-full py-3 rounded-xl font-bold text-sm
+              bg-gradient-to-r from-cyan-500 to-purple-600
+              hover:from-purple-500 hover:to-cyan-500
+              hover:scale-[1.02] hover:shadow-[0_0_25px_rgba(139,92,246,0.6)]
+              transition-all duration-300"
           >
-            Login
+            Login →
           </button>
         </form>
 
         {showVerification && (
           <button
             onClick={resendVerification}
-            className="w-full py-3 rounded-xl font-semibold text-lg
-        bg-gradient-to-r from-cyan-500 to-purple-600
-        hover:scale-105 hover:shadow-[0_0_25px_rgba(139,92,246,0.6)]
-        transition-all duration-300"
+            className="w-full py-3 rounded-xl font-bold text-sm
+              bg-gradient-to-r from-amber-500 to-orange-500
+              hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(245,158,11,0.5)]
+              transition-all duration-300"
           >
-            Resend Email Verification
+            📧 Resend Email Verification
           </button>
         )}
 
         <p
           onClick={() => navigate("/register")}
-          className="text-sm text-center text-blue-600 cursor-pointer hover:underline"
+          className="text-xs text-center text-slate-500 cursor-pointer hover:text-cyan-400 transition-colors duration-200"
         >
-          Not Registered Yet? SignUp
+          Not registered yet?{" "}
+          <span className="text-cyan-400 font-semibold hover:underline">
+            Sign Up
+          </span>
         </p>
 
         {/* Divider */}
-        <div className="flex items-center gap-3 text-gray-400 text-sm">
-          <div className="flex-1 h-px bg-slate-700"></div>
+        <div className="flex items-center gap-3 text-slate-600 text-xs">
+          <div className="flex-1 h-px bg-slate-800"></div>
           OR
-          <div className="flex-1 h-px bg-slate-700"></div>
+          <div className="flex-1 h-px bg-slate-800"></div>
         </div>
 
         <button
           onClick={signInWithGoogle}
-          className="w-full py-3 rounded-xl font-semibold text-lg
-        bg-gradient-to-r from-purple-500 to-cyan-500
-        hover:scale-105 hover:shadow-[0_0_25px_rgba(0,255,255,0.6)]
-        transition-all duration-300"
+          className="w-full py-3 rounded-xl font-bold text-sm
+            bg-slate-800/80 border border-slate-700
+            hover:border-purple-500/50
+            hover:bg-slate-800
+            hover:shadow-[0_0_20px_rgba(139,92,246,0.3)]
+            hover:scale-[1.02]
+            transition-all duration-300 flex items-center justify-center gap-2"
         >
-          Continue with Google
+          <span>🌐</span> Continue with Google
         </button>
 
         {/* Guest Mode */}
         <button
           onClick={() => navigate("/")}
-          className="w-full py-3 rounded-xl font-semibold
-      bg-slate-800 border border-cyan-400/30
-      hover:bg-slate-700 hover:shadow-[0_0_15px_rgba(0,255,255,0.5)]
-      transition-all duration-300"
+          className="w-full py-3 rounded-xl font-semibold text-sm
+            bg-transparent border border-slate-800
+            text-slate-500
+            hover:border-slate-600 hover:text-slate-300
+            transition-all duration-300"
         >
           Continue as Guest
         </button>

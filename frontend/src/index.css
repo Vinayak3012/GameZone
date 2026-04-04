@@ -10,7 +10,7 @@
 }
 
 body {
-  @apply bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white;
+  @apply bg-slate-950 text-white;
 }
 
 .perspective {
@@ -23,4 +23,19 @@ body {
 
 .backface-hidden {
   backface-visibility: hidden;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-slideIn {
+  animation: slideIn 0.25s ease-out forwards;
 }

@@ -222,8 +222,6 @@ export default function Home({
       <div className="absolute top-[-100px] left-[-100px] w-96 h-96 bg-purple-600/20 rounded-full blur-3xl"></div>
       <div className="absolute bottom-[-120px] right-[-120px] w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl"></div>
 
-      {/* Navbar */}
-
       {/* Content Wrapper */}
       <div className="relative z-10 pt-22 px-6">
         <div className="mx-auto">
