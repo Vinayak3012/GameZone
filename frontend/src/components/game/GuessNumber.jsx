@@ -92,7 +92,7 @@ export default function GuessNumber({ options, puzzle }) {
               {el}
             </div>
           ))}
-        {<CircularTimer timeLeft={timeLeft} total={7} />}
+        {showPuzzle && <CircularTimer timeLeft={timeLeft} total={7} />}
       </div>
 
       {/* Answer Input */}
