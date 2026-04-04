@@ -1,4 +1,4 @@
-export default function CircularTimer({ timeLeft, total }) {
+export default function CircularTimer({ timeLeft, total = 8 }) {
   const radius = 40;
   const stroke = 6;
   const normalizedRadius = radius - stroke;
@@ -13,7 +13,7 @@ export default function CircularTimer({ timeLeft, total }) {
   if (timeLeft <= 3) color = "#ef4444"; // red
 
   return (
-    <div className="absolute top-1/6 left-2/3 -translate-x-1/2 flex items-center justify-center">
+    <div className="absolute top-6 left-1/2 -translate-x-1/2 flex items-center justify-center">
       <svg height={radius * 2} width={radius * 2}>
         {/* Background circle */}
         <circle
@@ -41,6 +41,7 @@ export default function CircularTimer({ timeLeft, total }) {
           }}
         />
       </svg>
+
       {/* Center Text */}
       <div className="absolute text-lg font-bold text-white">{timeLeft}</div>
     </div>
