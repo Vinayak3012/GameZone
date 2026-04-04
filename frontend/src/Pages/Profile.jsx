@@ -20,11 +20,14 @@ export default function Profile({ user, setGameLoading, setErrorMessage }) {
         setGameLoading(true);
         const token = await user.getIdToken();
 
-        let res = await axios.get("http://localhost:5555/api/profile", {
-          headers: {
-            Authorization: `Bearer ${token}`,
+        let res = await axios.get(
+          "https://project-u1ch6.vercel.app/api/profile",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
           },
-        });
+        );
 
         if (res.data.status === "success") {
           let activity = res.data.profile.userPlayedPuzzleActivity.map((el) => {
@@ -120,7 +123,9 @@ export default function Profile({ user, setGameLoading, setErrorMessage }) {
 
               <p>
                 <span className="text-gray-400">User ID: </span>{" "}
-                <span className="font-semibold">{profileData.userId + 999}</span>
+                <span className="font-semibold">
+                  {profileData.userId + 999}
+                </span>
               </p>
               <p>
                 <span className="text-gray-400">Total Active Days: </span>{" "}

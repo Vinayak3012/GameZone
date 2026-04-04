@@ -2,11 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
-export default function Leaderboard({
-  user,
-  setGameLoading,
-  setErrorMessage,
-}) {
+export default function Leaderboard({ user, setGameLoading, setErrorMessage }) {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("daily");
   const [page, setPage] = useState(1);
@@ -45,7 +41,7 @@ export default function Leaderboard({
         const token = await user.getIdToken();
 
         const res = await axios.get(
-          `http://localhost:5555/api/leaderboards/${activeTab}?page=${page}&limit=5`,
+          `https://project-u1ch6.vercel.app/api/leaderboards/${activeTab}?page=${page}&limit=5`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

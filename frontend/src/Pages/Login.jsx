@@ -80,7 +80,7 @@ export default function Login({ setMessage, setGameLoading, setErrorMessage }) {
   const handleRegisterUser = async (token) => {
     try {
       let res = await axios.post(
-        "http://localhost:5555/api/register",
+        "https://project-u1ch6.vercel.app/api/register",
         {},
         {
           headers: { Authorization: `Bearer ${token}` },

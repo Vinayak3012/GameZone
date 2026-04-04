@@ -68,7 +68,7 @@ export default function Home({
     const fetchData = async () => {
       try {
         const res = await axios.get(
-          `http://localhost:5555/api/daily-challenges/generate`,
+          `https://project-u1ch6.vercel.app/api/daily-challenges/generate`,
         );
 
         if (res.data.status === "success") {
@@ -90,7 +90,7 @@ export default function Home({
       if (!userIDB.isStreakAdded) {
         console.log("updating streak wait");
         const res = await axios.patch(
-          "http://localhost:5555/api/daily-activity-changes",
+          "https://project-u1ch6.vercel.app/api/daily-activity-changes",
           {},
           {
             headers: {
@@ -174,7 +174,7 @@ export default function Home({
       };
       try {
         const res = await axios.post(
-          "http://localhost:5555/api/daily-score",
+          "https://project-u1ch6.vercel.app/api/daily-score",
           payload,
           {
             headers: {

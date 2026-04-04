@@ -163,7 +163,7 @@ export default function GameUI({
       };
       try {
         const res = await axios.post(
-          "http://localhost:5555/api/daily-score",
+          "https://project-u1ch6.vercel.app/api/daily-score",
           payload,
           {
             headers: {
