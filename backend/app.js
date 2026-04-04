@@ -26,6 +26,10 @@ app.use("/api/", userRoutes);
 app.use("/api/leaderboards/", leaderboardRoutes);
 app.use("/api/daily-challenges/", dailyChallengeRoutes);
 
+app.get("/", (req, res) => {
+  res.json({ message: "Welcome to GameZone API!" });
+});
+
 app.use((req, res, next) => {
   return next(new ExpressError(404, "Route Not Found!"));
 });
