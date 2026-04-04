@@ -1,8 +1,12 @@
+require("dotenv").config();
 const admin = require("firebase-admin");
-const serviceAccount = require("../firebase-admin.json");
 
-admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount),
-});
+if (!admin.apps.length) {
+  admin.initializeApp({
+    credential: admin.credential.cert(
+      JSON.parse(process.env.FIREBASE_ADMIN_CREDENTIALS),
+    ),
+  });
+}
 
 module.exports = admin;
