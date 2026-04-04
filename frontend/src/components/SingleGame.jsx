@@ -55,10 +55,10 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
       )}
 
       {puzzle.name && (
-        <div className="flex h-[calc(100vh)] bg-gray-950 text-white">
+        <div className="flex h-[calc(100vh)] bg-slate-950 text-white">
           {/* LEFT SIDE – Puzzle Area */}
-          <div className="w-[calc(100vw-25vw)] border-r border-gray-800 overflow-auto no-scrollbar ">
-            <div className="bg-gray-900 rounded-2xl shadow-xl p-6 h-full">
+          <div className="w-[calc(100vw-25vw)] border-r border-purple-500/20 overflow-auto no-scrollbar">
+            <div className="bg-slate-900/80 backdrop-blur-sm rounded-none shadow-xl p-6 h-full">
               {puzzle.name === "number-matrix" && (
                 <NumberMatrix
                   options={{ start, pause, checkScore }}
@@ -96,41 +96,58 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
           </div>
 
           {/* RIGHT SIDE – Control Panel */}
-          <div className="w-[calc(100vw-75vw)] flex flex-col">
+          <div className="w-[calc(100vw-75vw)] flex flex-col bg-slate-950">
             {/* Upper Half – Timer + Controls */}
-            <div className="h-1/2 border-b border-gray-800 p-6 flex flex-col justify-center items-center bg-gray-900">
+            <div
+              className="h-1/2 border-b border-purple-500/20 p-6 flex flex-col justify-center items-center
+              bg-slate-900/60 backdrop-blur-sm"
+            >
               {/* Timer */}
-              <div className="text-center">
-                <p className="text-sm text-gray-400 mb-2">Time</p>
-                <p className="text-4xl font-mono">
-                  {hours > 0 ? hours + "h" : ""}{" "}
-                  {minutes > 0 ? minutes + "m" : ""} {seconds}s {""}{" "}
-                  {milliseconds}ms
+              <div className="text-center mb-6">
+                <p className="text-xs text-slate-500 uppercase tracking-widest mb-3 font-semibold">
+                  ⏱ Elapsed Time
                 </p>
+                <div
+                  className="bg-slate-800/80 border border-cyan-500/20 rounded-2xl px-6 py-4
+                  shadow-[0_0_20px_rgba(0,255,255,0.08)]"
+                >
+                  <p className="text-3xl font-mono font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+                    {hours > 0 ? `${hours}h ` : ""}
+                    {minutes > 0 ? `${minutes}m ` : ""}
+                    {seconds}s {milliseconds}ms
+                  </p>
+                </div>
               </div>
 
               {/* Buttons */}
-              <div className="flex gap-4 mt-8 w-full max-w-sm">
+              <div className="flex gap-4 w-full max-w-sm">
                 <button
                   onClick={onGiveUp}
-                  className="flex-1 bg-red-600 hover:bg-red-700 py-3 rounded-xl font-semibold transition"
+                  className="flex-1 bg-gradient-to-r from-red-600 to-rose-600
+                    hover:from-red-500 hover:to-rose-500
+                    py-3 rounded-xl font-bold text-sm
+                    hover:scale-105 hover:shadow-[0_0_20px_rgba(239,68,68,0.5)]
+                    transition-all duration-300 border border-red-500/30"
                 >
-                  Give Up
+                  🏳️ Give Up
                 </button>
               </div>
             </div>
 
             {/* Lower Half – Rules Section */}
-            <div className="h-1/2 p-6 overflow-auto bg-gray-950">
-              <div className="bg-gray-900 rounded-2xl p-6 shadow-lg h-full">
-                <h2 className="text-xl font-semibold mb-4 text-indigo-400">
-                  How to solve?
+            <div className="h-1/2 p-5 overflow-auto bg-slate-950">
+              <div
+                className="bg-slate-900/70 backdrop-blur-sm border border-purple-500/20
+                rounded-2xl p-5 shadow-[0_0_20px_rgba(139,92,246,0.1)] h-full"
+              >
+                <h2 className="text-base font-bold mb-4 text-purple-400 flex items-center gap-2">
+                  <span className="text-lg">📖</span> How to Solve
                 </h2>
 
-                <div className="text-gray-300 space-y-2 text-sm leading-relaxed">
+                <div className="text-slate-300 space-y-2 text-sm leading-relaxed">
                   {puzzle.name === "number-matrix" && (
                     <>
-                      🧩 <b>Number Matrix</b>
+                      🧩 <b className="text-cyan-400">Number Matrix</b>
                       <br />
                       <br />
                       1. Fill the grid so that each number appears only once in
@@ -143,7 +160,7 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
 
                   {puzzle.name === "object-pattern-match" && (
                     <>
-                      🎯 <b>Pattern Match</b>
+                      🎯 <b className="text-cyan-400">Pattern Match</b>
                       <br />
                       <br />
                       1. Observe the given pattern carefully.
@@ -155,7 +172,7 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
 
                   {puzzle.name === "memory-flash" && (
                     <>
-                      🧠 <b>Memory Flash</b>
+                      🧠 <b className="text-cyan-400">Memory Flash</b>
                       <br />
                       <br />
                       1. Memorize the grid shown for a few seconds.
@@ -167,7 +184,7 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
 
                   {puzzle.name === "flip-cards" && (
                     <>
-                      🃏 <b>Flip Card</b>
+                      🃏 <b className="text-cyan-400">Flip Card</b>
                       <br />
                       <br />
                       1. Flip cards to find matching pairs.
@@ -179,14 +196,17 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
 
                   {puzzle.name === "guess-single-number" && (
                     <>
-                      🔍 <b>Find the Unique Number</b>
+                      🔍 <b className="text-cyan-400">Find the Unique Number</b>
                       <br />
                       <br />
                       1. All numbers appear twice except one.
                       <br />
                       <br />
                       2. Identify and select the number that appears only once.
-                      <br />⚠ Only one attempt is allowed.
+                      <br />
+                      <span className="text-yellow-400">
+                        ⚠ Only one attempt is allowed.
+                      </span>
                     </>
                   )}
                 </div>
