@@ -41,7 +41,6 @@ export default function CircularTimer({ timeLeft, total }) {
           }}
         />
       </svg>
-
       {/* Center Text */}
       <div className="absolute text-lg font-bold text-white">{timeLeft}</div>
     </div>
