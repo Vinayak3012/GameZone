@@ -1,4 +1,9 @@
 require("dotenv").config();
+
+require("http")
+  .createServer((req, res) => res.end("Worker running"))
+  .listen(10000);
+
 const { Worker } = require("bullmq");
 const IORedis = require("ioredis");
 const pool = require("./config/db");
