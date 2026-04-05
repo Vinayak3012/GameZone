@@ -2,6 +2,15 @@ import { useState, useEffect } from "react";
 import PuzzleMessage from "../PuzzleMessage";
 import CircularTimer from "../CircularTimer";
 
+// Responsive cell size based on grid dimension
+function getCellSize(n) {
+  if (n >= 13) return 26;
+  if (n >= 10) return 32;
+  if (n >= 7) return 40;
+  if (n >= 5) return 52;
+  return 64;
+}
+
 export default function MemoryFlash({ options, puzzle }) {
   const [puzzleMat, setPuzzleMat] = useState([]);
   const [userMat, setUserMat] = useState([]);
@@ -17,19 +26,17 @@ export default function MemoryFlash({ options, puzzle }) {
     setTimeLeft(10);
   }, [puzzle]);
 
-  //  Color mapping (extend if needed)
   const colorMap = {
-    1: "bg-red-500",
-    2: "bg-blue-500",
-    3: "bg-green-500",
-    4: "bg-yellow-400",
-    5: "bg-purple-500",
-    6: "bg-pink-500",
-    7: "bg-orange-500",
-    8: "bg-teal-500",
+    1: { bg: "bg-red-500", border: "border-red-400", label: "R" },
+    2: { bg: "bg-blue-500", border: "border-blue-400", label: "B" },
+    3: { bg: "bg-green-500", border: "border-green-400", label: "G" },
+    4: { bg: "bg-yellow-400", border: "border-yellow-300", label: "Y" },
+    5: { bg: "bg-purple-500", border: "border-purple-400", label: "P" },
+    6: { bg: "bg-pink-500", border: "border-pink-400", label: "K" },
+    7: { bg: "bg-orange-500", border: "border-orange-400", label: "O" },
+    8: { bg: "bg-teal-500", border: "border-teal-400", label: "T" },
   };
 
-  // ⏱ show pattern for 5 sec
   useEffect(() => {
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
@@ -42,23 +49,19 @@ export default function MemoryFlash({ options, puzzle }) {
         return prev - 1;
       });
     }, 1000);
-
-    return () => clearInterval(interval); // cleanup
+    return () => clearInterval(interval);
   }, [puzzle]);
 
   function onSwitch(row, col, val) {
     let temp = userMat.map((r) => [...r]);
     val++;
-    if (val > userMat[0].length) {
-      val = 1;
-    }
+    if (val > Object.keys(colorMap).length) val = 1;
     temp[row][col] = val;
     setUserMat(temp);
   }
 
   function checkPuzzleAnswer() {
     options.pause();
-
     for (let row of userMat) {
       for (let col of row) {
         if (col === 0) {
@@ -67,106 +70,115 @@ export default function MemoryFlash({ options, puzzle }) {
         }
       }
     }
-
     for (let i = 0; i < userMat.length; i++) {
-      for (let j = 0; j < userMat.length; j++) {
+      for (let j = 0; j < userMat[i].length; j++) {
         if (userMat[i][j] !== puzzle.ans[i][j]) {
           options.start();
           return setErrorMessage("Wrong answer!");
         }
       }
     }
-
-    // console.log("correct!");
     options.checkScore();
   }
 
   const gridSize = puzzleMat.length;
+  const cellPx = getCellSize(gridSize);
+  const gap = cellPx >= 52 ? 10 : cellPx >= 40 ? 6 : cellPx >= 32 ? 4 : 3;
+  const showLabels = cellPx >= 40; // only show letter labels on larger cells
 
   return (
-    <div className="flex flex-col items-center justify-center h-full">
-      {message && (
-        <div>
-          <PuzzleMessage message={message} setMessage={setMessage} />
-        </div>
-      )}
-
+    <div className="flex flex-col items-center justify-start md:justify-center min-h-full w-full text-white py-4 px-2">
+      {message && <PuzzleMessage message={message} setMessage={setMessage} />}
       {errorMessage && (
-        <div>
-          <PuzzleMessage
-            message={errorMessage}
-            setMessage={setErrorMessage}
-            status="error"
-          />
-        </div>
+        <PuzzleMessage
+          message={errorMessage}
+          setMessage={setErrorMessage}
+          status="error"
+        />
       )}
 
       {/* Title */}
-      <h2 className="text-2xl font-bold mb-6 text-cyan-400">
-        {showPuzzle ? "Memorize the Pattern" : "Recreate the Pattern"}
+      <h2 className="text-lg sm:text-2xl font-bold mb-3 text-center bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+        {showPuzzle ? "🧠 Memorize the Pattern" : "🧠 Recreate the Pattern"}
       </h2>
 
-      {showPuzzle && <CircularTimer timeLeft={timeLeft} total={10} />}
-
-      {/* GRID */}
-      <div
-        className="grid gap-3"
-        style={{
-          gridTemplateColumns: `repeat(${gridSize}, 1fr)`,
-        }}
+      {/* Grid size badge */}
+      <span
+        className="mb-4 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest
+        bg-slate-800 border border-purple-500/30 text-purple-400"
       >
-        {(showPuzzle ? puzzleMat : userMat).map((row, rowIndex) =>
-          row.map((col, colIndex) => {
-            const colorClass = colorMap[col] || "bg-gray-800";
+        {gridSize} × {gridSize} Grid
+      </span>
 
-            return (
-              <div
-                key={`${rowIndex}-${colIndex}`}
-                onClick={() => !showPuzzle && onSwitch(rowIndex, colIndex, col)}
-                className={`
-                  w-16 h-16 md:w-20 md:h-20 
-                  flex items-center justify-center 
-                  rounded-xl font-bold text-lg cursor-pointer
-                  transition-all duration-300 shadow-md
-
-                  ${
-                    showPuzzle
-                      ? `${colorClass} text-white scale-105 shadow-lg`
-                      : col === 0
-                        ? "bg-gray-800 hover:bg-gray-700"
-                        : `${colorClass} text-white hover:scale-110`
+      {/* Scrollable grid wrapper */}
+      <div className="relative w-full overflow-auto no-scrollbar flex justify-center">
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: `repeat(${gridSize}, ${cellPx}px)`,
+            gap: `${gap}px`,
+          }}
+        >
+          {(showPuzzle ? puzzleMat : userMat).map((row, rowIndex) =>
+            row.map((col, colIndex) => {
+              const c = colorMap[col];
+              return (
+                <div
+                  key={`${rowIndex}-${colIndex}`}
+                  onClick={() =>
+                    !showPuzzle && onSwitch(rowIndex, colIndex, col)
                   }
-                `}
-              >
-                {showPuzzle ? "" : ""}
-              </div>
-            );
-          }),
-        )}
+                  style={{ width: `${cellPx}px`, height: `${cellPx}px` }}
+                  className={`
+                    flex items-center justify-center rounded-lg
+                    font-bold text-white transition-all duration-200 select-none
+                    ${
+                      showPuzzle
+                        ? `${c?.bg || "bg-slate-700"} border ${c?.border || "border-slate-600"} shadow-md`
+                        : col === 0
+                          ? "bg-slate-800 border border-slate-600 cursor-pointer hover:bg-slate-700 active:scale-95"
+                          : `${c?.bg || "bg-slate-700"} border ${c?.border || "border-slate-600"} cursor-pointer hover:brightness-110 active:scale-95`
+                    }
+                  `}
+                >
+                  {showLabels && !showPuzzle && col !== 0 && (
+                    <span className="text-[10px] font-black text-white/80">
+                      {c?.label}
+                    </span>
+                  )}
+                </div>
+              );
+            }),
+          )}
+        </div>
+
+        {showPuzzle && <CircularTimer timeLeft={timeLeft} total={10} />}
       </div>
 
-      {/* Legend (helps user remember colors) */}
-      <div className="flex gap-3 mt-6 flex-wrap justify-center">
-        {Object.entries(colorMap).map(([num, color]) => (
+      {/* Color legend */}
+      <div className="flex gap-2 mt-4 flex-wrap justify-center">
+        {Object.entries(colorMap).map(([num, c]) => (
           <div
             key={num}
-            className={`w-8 h-8 rounded flex items-center justify-center text-sm font-bold text-white ${color}`}
+            className={`flex items-center justify-center rounded-md font-bold text-white text-[10px]
+              ${c.bg} border ${c.border}`}
+            style={{ width: "24px", height: "24px" }}
           >
-            {""}
+            {c.label}
           </div>
         ))}
       </div>
 
-      {/* Button */}
       {!showPuzzle && (
         <button
           onClick={checkPuzzleAnswer}
-          className="mt-10 px-10 py-3 rounded-xl font-semibold text-lg 
-          bg-gradient-to-r from-cyan-500 to-purple-600 
-          hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.7)] 
-          transition-all duration-300"
+          className="mt-5 px-8 py-3 rounded-xl font-bold text-sm
+            bg-gradient-to-r from-cyan-500 to-purple-600
+            hover:from-purple-500 hover:to-cyan-500
+            hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.7)]
+            transition-all duration-300"
         >
-          Check Answer
+          ✅ Check Answer
         </button>
       )}
     </div>

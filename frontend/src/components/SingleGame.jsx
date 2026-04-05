@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useStopwatch } from "react-timer-hook";
 import NumberMatrix from "../components/game/NumberMatrix";
 import ObjectPatternMatch from "../components/game/ObjectPatternMatch";
@@ -14,14 +14,14 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
     seconds,
     minutes,
     hours,
-    days,
     isRunning,
     start,
     pause,
     reset,
   } = useStopwatch({ autoStart: false, interval: 20 });
 
-  let [showModal, setShowModal] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [showRules, setShowRules] = useState(false);
 
   const onGiveUp = () => {
     pause();
@@ -35,7 +35,6 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
 
   const onNext = (level) => {
     reset(new Date(), false);
-    // Logic to load the next puzzle or level can be implemented here.
     handleLevelChange(puzzle.name, level);
     setShowModal(false);
   };
@@ -43,6 +42,56 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
   const onClose = () => {
     setScreen("games");
   };
+
+  const rulesContent = {
+    "number-matrix": {
+      icon: "🧩",
+      title: "Number Matrix",
+      steps: [
+        "Fill the grid so each number appears only once in every row and column.",
+        "Click/tap an editable cell to cycle its value.",
+        "Avoid duplicates and complete all cells correctly.",
+      ],
+    },
+    "object-pattern-match": {
+      icon: "🎯",
+      title: "Pattern Match",
+      steps: [
+        "Observe the given pattern carefully.",
+        "Tap the Switch button on editable cells to cycle through options.",
+        "Select the option that logically completes the pattern.",
+      ],
+    },
+    "memory-flash": {
+      icon: "🧠",
+      title: "Memory Flash",
+      steps: [
+        "Memorize the color grid shown for a few seconds.",
+        "After it disappears, recreate the exact pattern from memory.",
+        "Tap cells to cycle through colors.",
+      ],
+    },
+    "flip-cards": {
+      icon: "🃏",
+      title: "Flip Cards",
+      steps: [
+        "Memorize the card positions shown briefly.",
+        "Flip cards to reveal their values.",
+        "Match all pairs using memory with the least mistakes.",
+      ],
+    },
+    "guess-single-number": {
+      icon: "🔍",
+      title: "Find the Unique Number",
+      steps: [
+        "All numbers appear twice except one.",
+        "Identify and select the number that appears only once.",
+        "⚠ Only one attempt is allowed.",
+      ],
+    },
+  };
+
+  const rule = rulesContent[puzzle.name];
 
   return (
     <div>
@@ -55,10 +104,10 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
       )}
 
       {puzzle.name && (
-        <div className="flex h-[calc(100vh)] bg-slate-950 text-white">
-          {/* LEFT SIDE – Puzzle Area */}
-          <div className="w-[calc(100vw-25vw)] border-r border-purple-500/20 overflow-auto no-scrollbar">
-            <div className="bg-slate-900/80 backdrop-blur-sm rounded-none shadow-xl p-6 h-full">
+        <div className="flex flex-col md:flex-row h-screen bg-slate-950 text-white overflow-hidden">
+          {/* ── PUZZLE AREA ─────────────────────────────── */}
+          <div className="flex-1 overflow-auto no-scrollbar border-b md:border-b-0 md:border-r border-purple-500/20">
+            <div className="bg-slate-900/80 h-full p-3 sm:p-5">
               {puzzle.name === "number-matrix" && (
                 <NumberMatrix
                   options={{ start, pause, checkScore }}
@@ -71,21 +120,18 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
                   puzzle={puzzle.puzzle}
                 />
               )}
-
               {puzzle.name === "memory-flash" && (
                 <MemoryFlash
                   options={{ start, pause, checkScore }}
                   puzzle={puzzle.puzzle}
                 />
               )}
-
               {puzzle.name === "flip-cards" && (
                 <FlipCard
                   options={{ start, pause, checkScore }}
                   puzzle={puzzle.puzzle}
                 />
               )}
-
               {puzzle.name === "guess-single-number" && (
                 <GuessNumber
                   options={{ start, pause, checkScore }}
@@ -95,23 +141,35 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
             </div>
           </div>
 
-          {/* RIGHT SIDE – Control Panel */}
-          <div className="w-[calc(100vw-75vw)] flex flex-col bg-slate-950">
-            {/* Upper Half – Timer + Controls */}
+          {/* ── CONTROL PANEL (desktop sidebar / mobile bottom bar) ── */}
+          <div
+            className="
+            md:w-64 lg:w-72
+            flex flex-col
+            bg-slate-950
+          "
+          >
+            {/* ── Timer + Controls ── */}
             <div
-              className="h-1/2 border-b border-purple-500/20 p-6 flex flex-col justify-center items-center
-              bg-slate-900/60 backdrop-blur-sm"
+              className="
+              flex flex-row md:flex-col
+              items-center justify-between md:justify-center
+              gap-3 md:gap-5
+              px-4 py-3 md:py-8
+              border-b border-purple-500/20 md:border-b
+              bg-slate-900/60 backdrop-blur-sm
+            "
             >
               {/* Timer */}
-              <div className="text-center mb-6">
-                <p className="text-xs text-slate-500 uppercase tracking-widest mb-3 font-semibold">
+              <div className="text-center">
+                <p className="text-[10px] text-slate-500 uppercase tracking-widest mb-1 hidden md:block">
                   ⏱ Elapsed Time
                 </p>
                 <div
-                  className="bg-slate-800/80 border border-cyan-500/20 rounded-2xl px-6 py-4
-                  shadow-[0_0_20px_rgba(0,255,255,0.08)]"
+                  className="bg-slate-800/80 border border-cyan-500/20 rounded-xl px-3 py-2 md:px-5 md:py-3
+                  shadow-[0_0_15px_rgba(0,255,255,0.07)]"
                 >
-                  <p className="text-3xl font-mono font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+                  <p className="text-base md:text-2xl font-mono font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent whitespace-nowrap">
                     {hours > 0 ? `${hours}h ` : ""}
                     {minutes > 0 ? `${minutes}m ` : ""}
                     {seconds}s {milliseconds}ms
@@ -119,97 +177,81 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
                 </div>
               </div>
 
-              {/* Buttons */}
-              <div className="flex gap-4 w-full max-w-sm">
+              {/* Buttons row */}
+              <div className="flex gap-2 md:w-full md:flex-col">
                 <button
                   onClick={onGiveUp}
-                  className="flex-1 bg-gradient-to-r from-red-600 to-rose-600
+                  className="px-4 py-2 md:w-full md:py-3 rounded-xl font-bold text-xs md:text-sm
+                    bg-gradient-to-r from-red-600 to-rose-600
                     hover:from-red-500 hover:to-rose-500
-                    py-3 rounded-xl font-bold text-sm
-                    hover:scale-105 hover:shadow-[0_0_20px_rgba(239,68,68,0.5)]
-                    transition-all duration-300 border border-red-500/30"
+                    hover:scale-105 hover:shadow-[0_0_16px_rgba(239,68,68,0.5)]
+                    border border-red-500/30 transition-all duration-300 whitespace-nowrap"
                 >
                   🏳️ Give Up
+                </button>
+
+                {/* Rules toggle — mobile only */}
+                <button
+                  onClick={() => setShowRules(!showRules)}
+                  className="px-4 py-2 rounded-xl font-bold text-xs
+                    bg-slate-800 border border-purple-500/30
+                    hover:border-purple-400/60 transition-all duration-300
+                    md:hidden whitespace-nowrap"
+                >
+                  {showRules ? "✕ Hide" : "📖 Rules"}
                 </button>
               </div>
             </div>
 
-            {/* Lower Half – Rules Section */}
-            <div className="h-1/2 p-5 overflow-auto bg-slate-950">
+            {/* ── Mobile collapsible rules ── */}
+            {showRules && (
+              <div className="md:hidden px-4 py-3 bg-slate-900/80 border-b border-purple-500/20">
+                {rule && (
+                  <div>
+                    <p className="font-bold text-purple-400 text-sm mb-2">
+                      {rule.icon} {rule.title}
+                    </p>
+                    <ol className="space-y-1">
+                      {rule.steps.map((s, i) => (
+                        <li
+                          key={i}
+                          className="text-slate-400 text-xs leading-relaxed"
+                        >
+                          {i + 1}. {s}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ── Desktop rules panel ── */}
+            <div className="hidden md:flex flex-1 p-4 overflow-auto bg-slate-950">
               <div
-                className="bg-slate-900/70 backdrop-blur-sm border border-purple-500/20
-                rounded-2xl p-5 shadow-[0_0_20px_rgba(139,92,246,0.1)] h-full"
+                className="bg-slate-900/70 border border-purple-500/20
+                rounded-2xl p-5 shadow-[0_0_15px_rgba(139,92,246,0.08)] w-full"
               >
-                <h2 className="text-base font-bold mb-4 text-purple-400 flex items-center gap-2">
-                  <span className="text-lg">📖</span> How to Solve
+                <h2 className="text-sm font-bold mb-4 text-purple-400 flex items-center gap-2">
+                  📖 How to Solve
                 </h2>
-
-                <div className="text-slate-300 space-y-2 text-sm leading-relaxed">
-                  {puzzle.name === "number-matrix" && (
-                    <>
-                      🧩 <b className="text-cyan-400">Number Matrix</b>
-                      <br />
-                      <br />
-                      1. Fill the grid so that each number appears only once in
-                      every row and column.
-                      <br />
-                      <br />
-                      2. Avoid duplicates and complete all cells correctly.
-                    </>
-                  )}
-
-                  {puzzle.name === "object-pattern-match" && (
-                    <>
-                      🎯 <b className="text-cyan-400">Pattern Match</b>
-                      <br />
-                      <br />
-                      1. Observe the given pattern carefully.
-                      <br />
-                      2. Select the correct option that logically completes or
-                      matches the pattern.
-                    </>
-                  )}
-
-                  {puzzle.name === "memory-flash" && (
-                    <>
-                      🧠 <b className="text-cyan-400">Memory Flash</b>
-                      <br />
-                      <br />
-                      1. Memorize the grid shown for a few seconds.
-                      <br />
-                      2. After it disappears, recreate the exact pattern from
-                      memory.
-                    </>
-                  )}
-
-                  {puzzle.name === "flip-cards" && (
-                    <>
-                      🃏 <b className="text-cyan-400">Flip Card</b>
-                      <br />
-                      <br />
-                      1. Flip cards to find matching pairs.
-                      <br />
-                      <br />
-                      2. Match all pairs using memory with the least mistakes.
-                    </>
-                  )}
-
-                  {puzzle.name === "guess-single-number" && (
-                    <>
-                      🔍 <b className="text-cyan-400">Find the Unique Number</b>
-                      <br />
-                      <br />
-                      1. All numbers appear twice except one.
-                      <br />
-                      <br />
-                      2. Identify and select the number that appears only once.
-                      <br />
-                      <span className="text-yellow-400">
-                        ⚠ Only one attempt is allowed.
-                      </span>
-                    </>
-                  )}
-                </div>
+                {rule && (
+                  <div className="text-slate-300 text-sm leading-relaxed space-y-2">
+                    <p className="font-bold text-cyan-400">
+                      {rule.icon} {rule.title}
+                    </p>
+                    <ol className="space-y-2 mt-2">
+                      {rule.steps.map((s, i) => (
+                        <li key={i} className="flex gap-2">
+                          <span className="text-purple-500 font-bold flex-shrink-0">
+                            {i + 1}.
+                          </span>
+                          <span className="text-slate-400">{s}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -6,6 +6,15 @@ function hashAnswer(answer) {
   return CryptoJS.SHA256(answer.toString()).toString();
 }
 
+// Compute cell sizing class based on grid dimension
+function getCellSize(n) {
+  if (n >= 13) return { cell: "text-[9px]", gap: "gap-0.5", padding: "p-2" };
+  if (n >= 10) return { cell: "text-[10px]", gap: "gap-1", padding: "p-3" };
+  if (n >= 7) return { cell: "text-xs", gap: "gap-1.5", padding: "p-3" };
+  if (n >= 5) return { cell: "text-sm", gap: "gap-2", padding: "p-4" };
+  return { cell: "text-base", gap: "gap-2.5", padding: "p-5" };
+}
+
 export default function NumberMatrix({ options, puzzle }) {
   let [userMat, setUserMat] = useState([]);
   let [message, setMessage] = useState("");
@@ -22,102 +31,141 @@ export default function NumberMatrix({ options, puzzle }) {
   const handlePuzzleChange = (rowIndex, colIndex, value) => {
     let temp = userMat.map((row) => [...row]);
     value++;
-    if (value > puzzle.mat[0].length) {
-      value = 1;
-    }
+    if (value > puzzle.mat[0].length) value = 1;
     temp[rowIndex][colIndex] = value;
     setUserMat(temp);
   };
 
   function checkPuzzleAnswer() {
     options.pause();
-    //no field is zero
     for (let row of userMat) {
       for (let col of row) {
         if (col === 0) {
           options.start();
-          return setErrorMessage("Please Ensure All Cells are Field ");
+          return setErrorMessage("Please fill all cells");
         }
       }
     }
-
-    //check answer
     if (hashAnswer(userMat) !== puzzle.ans) {
       options.start();
-      return setErrorMessage("Answer Is Wrong!");
+      return setErrorMessage("Answer is wrong!");
     }
-
     options.checkScore();
   }
 
+  const gridN = userMat[0]?.length || 4;
+  const sz = getCellSize(gridN);
+
+  // Compute cell pixel size responsively: fill available container width
+  // We use a CSS custom property approach via inline style on the grid container
+  const maxCellPx =
+    gridN >= 13
+      ? 28
+      : gridN >= 10
+        ? 34
+        : gridN >= 7
+          ? 42
+          : gridN >= 5
+            ? 52
+            : 64;
+  const minCellPx =
+    gridN >= 13
+      ? 22
+      : gridN >= 10
+        ? 26
+        : gridN >= 7
+          ? 32
+          : gridN >= 5
+            ? 40
+            : 48;
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-gray-950 to-black flex flex-col items-center justify-center p-6 text-white">
-      {message && (
-        <div>
-          <PuzzleMessage message={message} setMessage={setMessage} />
-        </div>
-      )}
-
+    <div className="flex flex-col items-center justify-start md:justify-center min-h-full w-full text-white py-4 px-2">
+      {message && <PuzzleMessage message={message} setMessage={setMessage} />}
       {errorMessage && (
-        <div>
-          <PuzzleMessage
-            message={errorMessage}
-            setMessage={setErrorMessage}
-            status="error"
-          />
-        </div>
+        <PuzzleMessage
+          message={errorMessage}
+          setMessage={setErrorMessage}
+          status="error"
+        />
       )}
 
-      {/* Game Title */}
-      <h1 className="text-3xl font-extrabold mb-8 tracking-wider bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
-        Number Matrix Challenge
+      {/* Title */}
+      <h1 className="text-lg sm:text-2xl font-extrabold mb-4 tracking-wide bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent text-center">
+        🧩 Number Matrix Challenge
       </h1>
 
-      {/* Puzzle Board */}
-      <div className="bg-white/5 backdrop-blur-md border border-cyan-500/30 rounded-2xl p-6 shadow-[0_0_40px_rgba(0,255,255,0.15)]">
-        {userMat.map((row, rowIndex) => (
-          <div key={rowIndex} className="flex gap-5 mb-3">
-            {row.map((value, colIndex) => {
-              const isEditable = puzzle.mat[rowIndex][colIndex] === 0;
+      {/* Grid size badge */}
+      <span
+        className="mb-4 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest
+        bg-slate-800 border border-cyan-500/30 text-cyan-400"
+      >
+        {gridN} × {gridN} Grid
+      </span>
 
-              return (
-                <div
-                  key={colIndex}
-                  className={`group relative h-16 w-16 flex flex-col items-center justify-center rounded-xl font-bold text-lg transition-all duration-300
-  
-                    ${
-                      isEditable
-                        ? "bg-slate-800 border border-purple-500/50 hover:shadow-[0_0_15px_rgba(168,85,247,0.6)]"
-                        : "bg-slate-700 border border-cyan-500/40"
-                    }`}
-                >
-                  {/* Number */}
-                  <span className="z-10">{value == 0 ? "" : value}</span>
-
-                  {/* Switch Button (Only for editable cells) */}
-                  {isEditable && (
-                    <button
-                      onClick={() =>
-                        handlePuzzleChange(rowIndex, colIndex, value)
+      {/* Scrollable grid wrapper for very large grids on small screens */}
+      <div className="w-full overflow-auto no-scrollbar flex justify-center">
+        <div
+          className={`bg-white/5 backdrop-blur-md border border-cyan-500/30 rounded-2xl
+            shadow-[0_0_30px_rgba(0,255,255,0.1)] inline-block ${sz.padding}`}
+        >
+          {userMat.map((row, rowIndex) => (
+            <div key={rowIndex} className={`flex ${sz.gap} mb-[3px] last:mb-0`}>
+              {row.map((value, colIndex) => {
+                const isEditable = puzzle.mat[rowIndex][colIndex] === 0;
+                return (
+                  <div
+                    key={colIndex}
+                    onClick={() =>
+                      isEditable &&
+                      handlePuzzleChange(rowIndex, colIndex, value)
+                    }
+                    style={{
+                      width: `${maxCellPx}px`,
+                      height: `${maxCellPx}px`,
+                      minWidth: `${minCellPx}px`,
+                      minHeight: `${minCellPx}px`,
+                    }}
+                    className={`
+                      flex items-center justify-center rounded-lg font-bold ${sz.cell}
+                      transition-all duration-200 select-none
+                      ${
+                        isEditable
+                          ? "bg-slate-800 border border-purple-500/50 cursor-pointer hover:bg-slate-700 hover:border-purple-400 hover:shadow-[0_0_8px_rgba(168,85,247,0.5)] active:scale-95"
+                          : "bg-slate-700/80 border border-cyan-500/30 cursor-default text-cyan-200"
                       }
-                      className="absolute bottom-1 text-[10px] px-2 py-0.5 bg-gradient-to-r from-purple-600 to-cyan-500 rounded-md opacity-0 group-hover:opacity-100 transition-all duration-200 hover:scale-105"
-                    >
-                      Switch
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        ))}
+                    `}
+                  >
+                    {value === 0 ? (
+                      <span className="text-slate-600 text-[8px]">·</span>
+                    ) : (
+                      <span>{value}</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
       </div>
+
+      {/* Hint for small grids */}
+      {gridN <= 6 && (
+        <p className="mt-3 text-[10px] text-slate-600 text-center">
+          Tap editable cells to cycle values
+        </p>
+      )}
 
       {/* Check Answer Button */}
       <button
         onClick={checkPuzzleAnswer}
-        className="mt-8 px-8 py-3 rounded-xl font-semibold text-lg bg-gradient-to-r from-cyan-500 to-purple-600 hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.7)] transition-all duration-300"
+        className="mt-6 px-8 py-3 rounded-xl font-bold text-sm
+          bg-gradient-to-r from-cyan-500 to-purple-600
+          hover:from-purple-500 hover:to-cyan-500
+          hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.7)]
+          transition-all duration-300"
       >
-        Check Answer
+        ✅ Check Answer
       </button>
     </div>
   );

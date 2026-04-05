@@ -26,24 +26,41 @@ const images = {
   top,
 };
 
-export default function ImgBox({ color, img_name }) {
+// Size prop: pixel size of the box (passed from parent based on grid density)
+export default function ImgBox({ color, img_name, size = 72 }) {
+  const borderRadius = size >= 56 ? "50%" : "40%";
+  const imgSize = Math.round(size * 0.88);
+
   return (
     <div
-      className="relative w-20 h-20 flex items-center justify-center 
-      rounded-full transition-all duration-300 
-      hover:scale-110 hover:shadow-[0_0_15px_rgba(0,255,255,0.6)]"
-      style={{ backgroundColor: color }}
+      className="relative flex items-center justify-center
+        transition-all duration-300
+        hover:scale-110 hover:shadow-[0_0_12px_rgba(0,255,255,0.5)]"
+      style={{
+        width: `${size}px`,
+        height: `${size}px`,
+        backgroundColor: color,
+        borderRadius,
+        flexShrink: 0,
+      }}
     >
       {img_name?.length !== 0 && (
         <img
-          className="w-18 h-18 rounded-full object-cover"
+          className="object-cover"
+          style={{
+            width: `${imgSize}px`,
+            height: `${imgSize}px`,
+            borderRadius,
+          }}
           src={images[img_name]}
           alt=""
         />
       )}
-
-      {/* Neon ring effect */}
-      <div className="absolute inset-0 rounded-full border border-cyan-400/40 pointer-events-none"></div>
+      {/* Neon ring */}
+      <div
+        className="absolute inset-0 border border-cyan-400/35 pointer-events-none"
+        style={{ borderRadius }}
+      />
     </div>
   );
 }
