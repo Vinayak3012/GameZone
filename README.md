@@ -95,7 +95,7 @@ node worker.js
 
 ## 🔗 Live Demo
 
-[Add your deployed link here  ](https://project-o5790.vercel.app/)
+[https://project-o5790.vercel.app/]
 
 ---
 
