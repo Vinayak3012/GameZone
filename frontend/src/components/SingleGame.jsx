@@ -94,7 +94,7 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
   const rule = rulesContent[puzzle.name];
 
   return (
-    <div>
+    <div className="mt-10">
       {showModal && (
         <SinglePuzzleResult
           time={totalSeconds * 1000 + milliseconds}
