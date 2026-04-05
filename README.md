@@ -21,7 +21,7 @@ It is designed with a modern UI and scalable backend to handle real-time interac
 ## 🏗️ Tech Stack
 
 ### Frontend
-- HTML, CSS, JavaScript  
+- REACT
 - TailwindCSS  
 
 ### Backend
@@ -62,7 +62,7 @@ cd backend
 npm install  
 
 # Frontend  
-cd ../frontend  
+cd frontend  
 npm install  
 
 ---
@@ -71,11 +71,15 @@ npm install
 
 # Start backend  
 cd backend  
-npm start  
+node app.js  
 
 # Start frontend  
-cd ../frontend  
-npm start  
+cd frontend  
+npm run dev 
+
+# Start BackGround Worker
+cd backend  
+node worker.js
 
 ---
 
@@ -89,19 +93,9 @@ npm start
 
 ---
 
-## 📸 Screenshots
-
-Add screenshots here for better presentation
-
-/screenshots/home.png  
-/screenshots/game.png  
-/screenshots/leaderboard.png  
-
----
-
 ## 🔗 Live Demo
 
-Add your deployed link here  
+[Add your deployed link here  ](https://project-o5790.vercel.app/)
 
 ---
 
