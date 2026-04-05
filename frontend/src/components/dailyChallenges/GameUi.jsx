@@ -39,11 +39,11 @@ export default function GameUI({
 
   const TodayPuzzle = DailyPuzzle?.puzzles;
 
+  /* ── game logic (unchanged) ── */
   async function onStartPuzzle() {
     let res = await getUser(GUEST_USER_ID);
-    if (res && res.attempted === true) {
+    if (res && res.attempted === true)
       return setErrorMessage("Your daily attempt is over!");
-    }
     setScreen(TodayPuzzle[puzzleNo].name);
   }
 
@@ -52,16 +52,15 @@ export default function GameUI({
     let res = await getUser(GUEST_USER_ID);
     res.attempted = true;
     res.daily_puzzle_data.daily_puzzle_id = DailyPuzzle.daily_puzzle_id;
-    let puzzle_info = {
+    res.daily_puzzle_data.puzzle_info.push({
       id: TodayPuzzle[puzzleNo].puzzle_id,
       name: TodayPuzzle[puzzleNo].name,
       level: TodayPuzzle[puzzleNo].level,
       time: { hour: hours, min: minutes, sec: seconds, mili: milliseconds },
       status: true,
-    };
-    res.daily_puzzle_data.puzzle_info.push(puzzle_info);
+    });
     await updateUser(res);
-    let userPuzzleData = await getUser(GUEST_USER_ID);
+    const userPuzzleData = await getUser(GUEST_USER_ID);
     setScoreData(userPuzzleData);
     if (puzzleNo + 1 === TodayPuzzle.length) {
       setScreen("challengeComplete");
@@ -69,7 +68,7 @@ export default function GameUI({
       return;
     }
     setScreen("modalSuccess");
-    setPuzzleNo((puzzleNo) => puzzleNo + 1);
+    setPuzzleNo((n) => n + 1);
   }
 
   function onNext() {
@@ -82,61 +81,58 @@ export default function GameUI({
     let res = await getUser(GUEST_USER_ID);
     res.attempted = true;
     res.daily_puzzle_data.daily_puzzle_id = DailyPuzzle.daily_puzzle_id;
-    let puzzle_info = {
+    res.daily_puzzle_data.puzzle_info.push({
       id: TodayPuzzle[puzzleNo].puzzle_id,
       name: TodayPuzzle[puzzleNo].name,
       level: TodayPuzzle[puzzleNo].level,
       time: { hour: hours, min: minutes, sec: seconds, mili: milliseconds },
       status: false,
-    };
-    res.daily_puzzle_data.puzzle_info.push(puzzle_info);
+    });
     await updateUser(res);
-    let userPuzzleData = await getUser(GUEST_USER_ID);
+    const userPuzzleData = await getUser(GUEST_USER_ID);
     setScoreData(userPuzzleData);
     setScreen("challengeComplete");
     await updateDailyScore();
-    return;
   }
 
   function onClose() {
-    return setScreen("rules");
+    setScreen("rules");
   }
 
   async function updateDailyScore() {
     const userDB = await getUser(GUEST_USER_ID);
-    let timeUsed = 0;
-    let cleared = 0;
+    let timeUsed = 0,
+      cleared = 0;
     let difficulty = { easy: 0, medium: 0, hard: 0 };
-    for (const user of userDB.daily_puzzle_data.puzzle_info) {
-      const timeMs =
-        user.time.hour * 3600000 +
-        user.time.min * 60000 +
-        user.time.sec * 1000 +
-        user.time.mili;
-      timeUsed += timeMs;
-      if (user.status) cleared++;
-      difficulty[user.level] = difficulty[user.level] + 1;
+    for (const u of userDB.daily_puzzle_data.puzzle_info) {
+      const ms =
+        u.time.hour * 3600000 +
+        u.time.min * 60000 +
+        u.time.sec * 1000 +
+        u.time.mili;
+      timeUsed += ms;
+      if (u.status) cleared++;
+      difficulty[u.level]++;
     }
     const maxLevel = Object.keys(difficulty).reduce((a, b) =>
       difficulty[a] > difficulty[b] ? a : b,
     );
-    let isFullyCompleted =
+    const isFullyCompleted =
       userDB.daily_puzzle_data.puzzle_info[
         userDB.daily_puzzle_data.puzzle_info.length - 1
       ].status;
     const score = generateScore(maxLevel, cleared, timeUsed);
     if (user) {
       const token = await user.getIdToken();
-      const payload = {
-        score,
-        timeUsed,
-        puzzle_id: DailyPuzzle.daily_puzzle_id,
-        isFullyCompleted,
-      };
       try {
         const res = await axios.post(
           "https://project-u1ch6.vercel.app/api/daily-score",
-          payload,
+          {
+            score,
+            timeUsed,
+            puzzle_id: DailyPuzzle.daily_puzzle_id,
+            isFullyCompleted,
+          },
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -144,11 +140,9 @@ export default function GameUI({
             },
           },
         );
-        if (res.data.status === "success" || res.data.status === "failure") {
-          userDB.daily_puzzle_data = { puzzle_info: [] };
-          await updateUser(userDB);
-        }
-      } catch (err) {
+        userDB.daily_puzzle_data = { puzzle_info: [] };
+        await updateUser(userDB);
+      } catch {
         setErrorMessage("Something went wrong while submitting your score!");
       }
     } else {
@@ -157,13 +151,12 @@ export default function GameUI({
   }
 
   function generateScore(level, cleared, timeUsed) {
-    const MAX_TIME = 86400000;
     const difficulty = { easy: 1, medium: 2, hard: 3 };
-    const timeFactor = 1 - timeUsed / MAX_TIME;
-    const base = difficulty[level] * cleared * 1000;
-    return Math.round(base * (0.5 + timeFactor));
+    const timeFactor = 1 - timeUsed / 86400000;
+    return Math.round(difficulty[level] * cleared * 1000 * (0.5 + timeFactor));
   }
 
+  /* ── derived state ── */
   const inPuzzle = [
     "puzzle1",
     "puzzle2",
@@ -177,52 +170,56 @@ export default function GameUI({
       icon: "🧩",
       title: "Number Matrix",
       steps: [
-        "Fill the grid so each number appears only once per row and column.",
-        "Tap editable cells to cycle values.",
-        "Avoid duplicates in all cells.",
+        "Fill the grid — each number once per row & column.",
+        "Tap any editable cell to cycle its value.",
+        "All cells must be filled correctly.",
       ],
     },
     puzzle2: {
       icon: "🎯",
       title: "Pattern Match",
       steps: [
-        "Observe the pattern carefully.",
-        "Tap Switch on editable cells to cycle options.",
-        "Complete the pattern logically.",
+        "Study the pattern carefully.",
+        "Tap ↻ on editable cells to cycle options.",
+        "Complete the sequence logically.",
       ],
     },
     puzzle3: {
       icon: "🧠",
       title: "Memory Flash",
       steps: [
-        "Memorize the color grid shown for a few seconds.",
-        "Recreate the exact pattern from memory.",
-        "Tap cells to cycle through colors.",
+        "Memorize the color grid shown briefly.",
+        "After it hides, tap cells to recreate it.",
+        "Match every color exactly.",
       ],
     },
     puzzle4: {
       icon: "🃏",
       title: "Flip Cards",
       steps: [
-        "Memorize card positions shown briefly.",
-        "Flip cards to find matching pairs.",
-        "Match all pairs with the least mistakes.",
+        "Watch the card positions during preview.",
+        "Tap cards to flip and find matching pairs.",
+        "Match all pairs to win.",
       ],
     },
     puzzle5: {
       icon: "🔍",
       title: "Unique Number",
       steps: [
-        "All numbers appear twice except one.",
-        "Identify the number that appears only once.",
+        "Every number appears twice — except one.",
+        "Type the number that appears only once.",
         "⚠ Only one attempt allowed.",
       ],
     },
   };
   const rule = rulesMap[screen];
 
+  /* ── timer display ── */
+  const timerStr = `${hours > 0 ? `${hours}h ` : ""}${minutes > 0 ? `${minutes}m ` : ""}${seconds}s ${milliseconds}ms`;
+
   return (
     <div>
+      {/* ── Modals ── */}
       {screen === "modalSuccess" && (
         <PuzzleResultModal
           type="success"
@@ -242,13 +239,32 @@ export default function GameUI({
       {screen === "loginRecommend" && (
         <LeaderBoardPromptModal setScreen={setScreen} />
       )}
+
+      {/* ── Rules screen ── */}
       {screen === "rules" && <Rules onStartPuzzle={onStartPuzzle} />}
 
+      {/* ── Active puzzle screen ── */}
       {inPuzzle && (
-        <div className="flex flex-col md:flex-row h-screen bg-slate-950 text-white overflow-hidden">
-          {/* ── PUZZLE AREA ── */}
-          <div className="flex-1 overflow-auto no-scrollbar border-b md:border-b-0 md:border-r border-purple-500/20">
-            <div className="bg-slate-900/80 h-full p-3 sm:p-5">
+        /**
+         * KEY FIX: h-[100dvh] accounts for mobile browser chrome (address bar).
+         * flex-col on mobile  → puzzle area on top, control bar pinned at bottom.
+         * flex-row on desktop → puzzle left, sidebar right.
+         * overflow-hidden on root prevents any child from breaking the viewport.
+         */
+        <div
+          className="flex flex-col md:flex-row bg-slate-950 text-white overflow-hidden"
+          style={{ height: "100dvh" }}
+        >
+          {/* ══════════════════════════════════════════
+              PUZZLE AREA
+              flex-1 + min-h-0  → shrinks properly in flex-col
+              overflow-auto     → large grids scroll inside this box
+          ══════════════════════════════════════════ */}
+          <div
+            className="flex-1 min-h-0 overflow-auto no-scrollbar
+                          border-b md:border-b-0 md:border-r border-purple-500/20"
+          >
+            <div className="bg-slate-900/80 h-full p-2 sm:p-4 md:p-5">
               {screen === "puzzle1" && (
                 <NumberMatrix
                   options={{ start, pause, checkScore }}
@@ -282,113 +298,122 @@ export default function GameUI({
             </div>
           </div>
 
-          {/* ── CONTROL PANEL ── */}
-          <div className="md:w-64 lg:w-72 flex flex-col bg-slate-950">
-            {/* Timer + Controls */}
+          {/* ══════════════════════════════════════════
+              CONTROL PANEL
+              shrink-0  → never gets squeezed or pushed off-screen
+              Mobile    → compact horizontal bar at the bottom
+              Desktop   → full-height sidebar on the right
+          ══════════════════════════════════════════ */}
+          <div className="shrink-0 md:w-64 lg:w-72 flex flex-col bg-slate-950">
+            {/* ── Timer + action row (always visible) ── */}
             <div
-              className="
-              flex flex-row md:flex-col
-              items-center justify-between md:justify-center
-              gap-3 md:gap-5
-              px-4 py-3 md:py-7
-              border-b border-purple-500/20
-              bg-slate-900/60 backdrop-blur-sm
-            "
+              className="flex flex-row md:flex-col
+                            items-center justify-between md:justify-center
+                            gap-2 md:gap-5
+                            px-3 py-2 md:py-7
+                            border-t md:border-t-0 md:border-b border-purple-500/20
+                            bg-slate-900/70 backdrop-blur-sm"
             >
-              {/* Progress badge — desktop only */}
-              <div className="hidden md:flex justify-center mb-1">
-                <span className="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-semibold">
-                  Puzzle {puzzleNo + 1} of {TodayPuzzle?.length || 5}
-                </span>
-              </div>
-
-              {/* Timer */}
-              <div className="text-center">
-                <p className="text-[10px] text-slate-500 uppercase tracking-widest mb-1 hidden md:block">
-                  ⏱ Elapsed Time
-                </p>
-                <div
-                  className="bg-slate-800/80 border border-cyan-500/20 rounded-xl px-3 py-2 md:px-5 md:py-3
-                  shadow-[0_0_15px_rgba(0,255,255,0.07)]"
-                >
-                  <p className="text-sm md:text-2xl font-mono font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent whitespace-nowrap">
-                    {hours > 0 ? `${hours}h ` : ""}
-                    {minutes > 0 ? `${minutes}m ` : ""}
-                    {seconds}s {milliseconds}ms
-                  </p>
-                </div>
-              </div>
-
-              {/* Progress badge — mobile inline */}
-              <span className="md:hidden px-2 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-[10px] font-semibold whitespace-nowrap">
-                {puzzleNo + 1}/{TodayPuzzle?.length || 5}
+              {/* Progress badge */}
+              <span
+                className="px-2.5 py-1 rounded-full shrink-0
+                               bg-purple-500/20 border border-purple-500/30
+                               text-purple-300 text-[10px] font-bold whitespace-nowrap"
+              >
+                {puzzleNo + 1}&nbsp;/&nbsp;{TodayPuzzle?.length || 5}
               </span>
 
-              {/* Action buttons */}
-              <div className="flex gap-2 md:w-full md:flex-col">
+              {/* Timer */}
+              <div
+                className="bg-slate-800/90 border border-cyan-500/25 rounded-xl
+                              px-3 py-1.5 md:px-5 md:py-3
+                              shadow-[0_0_12px_rgba(0,255,255,0.07)]
+                              text-center shrink-0"
+              >
+                <p className="hidden md:block text-[10px] text-slate-500 uppercase tracking-widest mb-1">
+                  ⏱ Elapsed
+                </p>
+                <p
+                  className="text-xs md:text-xl font-mono font-bold whitespace-nowrap
+                              bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent"
+                >
+                  {timerStr}
+                </p>
+              </div>
+
+              {/* Buttons */}
+              <div className="flex gap-2 md:flex-col md:w-full shrink-0">
                 <button
                   onClick={onGiveUp}
-                  className="px-4 py-2 md:w-full md:py-3 rounded-xl font-bold text-xs md:text-sm
-                    bg-gradient-to-r from-red-600 to-rose-600
-                    hover:from-red-500 hover:to-rose-500
-                    hover:scale-105 hover:shadow-[0_0_16px_rgba(239,68,68,0.5)]
-                    border border-red-500/30 transition-all duration-300 whitespace-nowrap"
+                  className="px-3 py-1.5 md:w-full md:py-3 rounded-xl font-bold text-xs md:text-sm
+                             bg-gradient-to-r from-red-600 to-rose-600
+                             hover:from-red-500 hover:to-rose-500
+                             hover:shadow-[0_0_14px_rgba(239,68,68,0.5)]
+                             border border-red-500/30 transition-all duration-300 whitespace-nowrap"
                 >
-                  🏳️ Give Up
+                  🏳 Give Up
                 </button>
+
+                {/* Rules toggle — mobile only */}
                 <button
-                  onClick={() => setShowRules(!showRules)}
-                  className="px-4 py-2 rounded-xl font-bold text-xs
-                    bg-slate-800 border border-purple-500/30
-                    hover:border-purple-400/60 transition-all duration-300
-                    md:hidden whitespace-nowrap"
+                  onClick={() => setShowRules((v) => !v)}
+                  className="px-3 py-1.5 rounded-xl font-bold text-xs
+                             bg-slate-800 border border-purple-500/30
+                             hover:border-purple-400/60 transition-all duration-300
+                             md:hidden whitespace-nowrap"
                 >
-                  {showRules ? "✕ Close" : "📖 Rules"}
+                  {showRules ? "✕ Hide" : "📖 How?"}
                 </button>
               </div>
             </div>
 
-            {/* Mobile collapsible rules */}
+            {/* ── Mobile collapsible rules ── */}
             {showRules && (
-              <div className="md:hidden px-4 py-3 bg-slate-900/80 border-b border-purple-500/20">
+              <div
+                className="md:hidden px-4 py-3 bg-slate-900/80 border-t border-purple-500/15
+                              max-h-44 overflow-auto no-scrollbar"
+              >
                 {rule && (
-                  <div>
+                  <>
                     <p className="font-bold text-purple-400 text-sm mb-2">
                       {rule.icon} {rule.title}
                     </p>
-                    <ol className="space-y-1">
+                    <ol className="space-y-1.5">
                       {rule.steps.map((s, i) => (
                         <li
                           key={i}
-                          className="text-slate-400 text-xs leading-relaxed"
+                          className="flex gap-2 text-xs text-slate-400 leading-relaxed"
                         >
-                          {i + 1}. {s}
+                          <span className="text-purple-500 font-bold shrink-0">
+                            {i + 1}.
+                          </span>
+                          <span>{s}</span>
                         </li>
                       ))}
                     </ol>
-                  </div>
+                  </>
                 )}
               </div>
             )}
 
-            {/* Desktop rules panel */}
-            <div className="hidden md:flex flex-1 p-4 overflow-auto bg-slate-950">
+            {/* ── Desktop rules panel ── */}
+            <div className="hidden md:flex flex-1 min-h-0 overflow-auto no-scrollbar p-4 bg-slate-950">
               <div
                 className="bg-slate-900/70 border border-purple-500/20
-                rounded-2xl p-5 shadow-[0_0_15px_rgba(139,92,246,0.08)] w-full"
+                              rounded-2xl p-5 shadow-[0_0_15px_rgba(139,92,246,0.08)] w-full"
               >
-                <h2 className="text-sm font-bold mb-4 text-purple-400 flex items-center gap-2">
+                <h2 className="text-sm font-bold mb-4 text-purple-400">
                   📖 How to Solve
                 </h2>
                 {rule && (
-                  <div className="text-slate-300 text-sm leading-relaxed space-y-3">
+                  <div className="space-y-3 text-sm">
                     <p className="font-bold text-cyan-400">
                       {rule.icon} {rule.title}
                     </p>
                     <ol className="space-y-2">
                       {rule.steps.map((s, i) => (
                         <li key={i} className="flex gap-2">
-                          <span className="text-purple-500 font-bold flex-shrink-0">
+                          <span className="text-purple-500 font-bold shrink-0">
                             {i + 1}.
                           </span>
                           <span className="text-slate-400">{s}</span>
@@ -400,6 +425,7 @@ export default function GameUI({
               </div>
             </div>
           </div>
+          {/* end control panel */}
         </div>
       )}
     </div>
