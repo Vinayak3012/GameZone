@@ -207,63 +207,65 @@ export default function Leaderboard({ user, setGameLoading, setErrorMessage }) {
 
       {/* Podium */}
       {leaderboard.length >= 3 && (
-        <div className="flex justify-center items-end gap-6 md:gap-10 mb-12">
-          {/* 2nd */}
-          <div className="flex flex-col items-center group">
-            <div className="text-3xl mb-2">🥈</div>
-            <div
-              className="bg-slate-900/80 border border-slate-500/50
-              rounded-2xl p-5 w-36 md:w-44 text-center
-              shadow-[0_0_20px_rgba(200,200,200,0.15)]
-              group-hover:scale-105 group-hover:shadow-[0_0_25px_rgba(200,200,200,0.3)]
-              transition-all duration-300"
-            >
-              <p className="font-bold text-base text-slate-200 truncate">
-                {leaderboard[1].username}
-              </p>
-              <p className="text-slate-400 text-xs mt-1">
-                {podiumData(leaderboard[1], activeTab)}
-              </p>
+        <div className="w-full px-2 mb-10 overflow-hidden">
+          <div className="flex justify-center items-end gap-2 sm:gap-4 md:gap-8 w-full">
+            {/* 2nd — left */}
+            <div className="flex flex-col items-center group flex-1 min-w-0 max-w-[30%]">
+              <div className="text-2xl sm:text-3xl mb-1.5">🥈</div>
+              <div
+                className="w-full bg-slate-900/80 border border-slate-500/50
+                rounded-xl sm:rounded-2xl px-2 py-3 sm:p-5 text-center
+                shadow-[0_0_20px_rgba(200,200,200,0.15)]
+                group-hover:scale-105 group-hover:shadow-[0_0_25px_rgba(200,200,200,0.3)]
+                transition-all duration-300"
+              >
+                <p className="font-bold text-xs sm:text-base text-slate-200 truncate leading-tight">
+                  {leaderboard[1].username}
+                </p>
+                <p className="text-slate-400 text-[10px] sm:text-xs mt-1 break-words leading-snug">
+                  {podiumData(leaderboard[1], activeTab)}
+                </p>
+              </div>
             </div>
-          </div>
 
-          {/* 1st */}
-          <div className="flex flex-col items-center group">
-            <div className="text-5xl mb-3 drop-shadow-[0_0_15px_rgba(255,215,0,0.8)]">
-              👑
+            {/* 1st — centre, taller */}
+            <div className="flex flex-col items-center group flex-1 min-w-0 max-w-[38%] -mb-1">
+              <div className="text-3xl sm:text-5xl mb-2 drop-shadow-[0_0_15px_rgba(255,215,0,0.8)]">
+                👑
+              </div>
+              <div
+                className="w-full bg-gradient-to-br from-yellow-400/15 to-orange-500/15
+                border border-yellow-400/60 rounded-xl sm:rounded-2xl px-2 py-4 sm:p-6 text-center
+                shadow-[0_0_35px_rgba(255,215,0,0.45)]
+                scale-105 sm:scale-110 group-hover:scale-[1.08] sm:group-hover:scale-[1.15]
+                transition-all duration-300"
+              >
+                <p className="font-black text-sm sm:text-xl text-yellow-300 truncate leading-tight">
+                  {leaderboard[0].username}
+                </p>
+                <p className="text-yellow-400 text-[10px] sm:text-sm mt-1 font-semibold break-words leading-snug">
+                  {podiumData(leaderboard[0], activeTab)}
+                </p>
+              </div>
             </div>
-            <div
-              className="bg-gradient-to-br from-yellow-400/15 to-orange-500/15
-              border border-yellow-400/60 rounded-2xl p-6 w-44 md:w-56 text-center
-              shadow-[0_0_40px_rgba(255,215,0,0.5)]
-              scale-110 group-hover:scale-[1.15]
-              transition-all duration-300"
-            >
-              <p className="font-black text-xl text-yellow-300 truncate">
-                {leaderboard[0].username}
-              </p>
-              <p className="text-yellow-400 text-sm mt-1 font-semibold">
-                {podiumData(leaderboard[0], activeTab)}
-              </p>
-            </div>
-          </div>
 
-          {/* 3rd */}
-          <div className="flex flex-col items-center group">
-            <div className="text-3xl mb-2">🥉</div>
-            <div
-              className="bg-slate-900/80 border border-orange-400/40
-              rounded-2xl p-5 w-36 md:w-44 text-center
-              shadow-[0_0_20px_rgba(255,140,0,0.2)]
-              group-hover:scale-105 group-hover:shadow-[0_0_25px_rgba(255,140,0,0.4)]
-              transition-all duration-300"
-            >
-              <p className="font-bold text-base text-orange-200 truncate">
-                {leaderboard[2].username}
-              </p>
-              <p className="text-slate-400 text-xs mt-1">
-                {podiumData(leaderboard[2], activeTab)}
-              </p>
+            {/* 3rd — right */}
+            <div className="flex flex-col items-center group flex-1 min-w-0 max-w-[30%]">
+              <div className="text-2xl sm:text-3xl mb-1.5">🥉</div>
+              <div
+                className="w-full bg-slate-900/80 border border-orange-400/40
+                rounded-xl sm:rounded-2xl px-2 py-3 sm:p-5 text-center
+                shadow-[0_0_20px_rgba(255,140,0,0.2)]
+                group-hover:scale-105 group-hover:shadow-[0_0_25px_rgba(255,140,0,0.4)]
+                transition-all duration-300"
+              >
+                <p className="font-bold text-xs sm:text-base text-orange-200 truncate leading-tight">
+                  {leaderboard[2].username}
+                </p>
+                <p className="text-slate-400 text-[10px] sm:text-xs mt-1 break-words leading-snug">
+                  {podiumData(leaderboard[2], activeTab)}
+                </p>
+              </div>
             </div>
           </div>
         </div>
