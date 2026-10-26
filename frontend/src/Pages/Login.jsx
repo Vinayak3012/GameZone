@@ -70,6 +70,7 @@ export default function Login({ setMessage, setGameLoading, setErrorMessage }) {
       const token = await user.getIdToken(true);
       await handleRegisterUser(token);
     } catch (err) {
+      console.log("Google sign",err);
       setErrorMessage("Error signing in with Google. Try again later.");
     }
   };
