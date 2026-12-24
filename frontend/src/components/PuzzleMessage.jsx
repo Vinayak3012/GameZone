@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Check, X } from "lucide-react";
 
 export default function PuzzleMessage({
   message,
@@ -25,7 +26,7 @@ export default function PuzzleMessage({
   const iconBg = isSuccess
     ? "bg-green-500/20 text-green-400"
     : "bg-red-500/20 text-red-400";
-  const icon = isSuccess ? "✔" : "✖";
+  const Icon = isSuccess ? Check : X;
 
   return (
     <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[9999] animate-slideIn">
@@ -38,7 +39,7 @@ export default function PuzzleMessage({
         <div
           className={`flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold ${iconBg}`}
         >
-          {icon}
+          <Icon size={15} aria-hidden="true" />
         </div>
 
         {/* Message */}
@@ -51,9 +52,10 @@ export default function PuzzleMessage({
         {/* Close */}
         <button
           onClick={() => setMessage("")}
+          aria-label="Dismiss message"
           className="text-slate-500 hover:text-white text-sm flex-shrink-0 pt-0.5 transition-colors"
         >
-          ✕
+          <X size={15} aria-hidden="true" />
         </button>
       </div>
     </div>

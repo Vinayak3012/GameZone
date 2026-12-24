@@ -6,6 +6,17 @@ import MemoryFlash from "../components/game/MemoryFlash";
 import FlipCard from "../components/game/FlipCard";
 import GuessNumber from "../components/game/GuessNumber";
 import SinglePuzzleResult from "./modals/SinglePuzzleResult";
+import {
+  BookOpen,
+  Brain,
+  Clock3,
+  Flag,
+  Grid3X3,
+  Layers,
+  Search,
+  Target,
+  X,
+} from "lucide-react";
 
 export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
   const {
@@ -45,7 +56,7 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
 
   const rulesContent = {
     "number-matrix": {
-      icon: "🧩",
+      icon: Grid3X3,
       title: "Number Matrix",
       steps: [
         "Fill the grid so each number appears only once in every row and column.",
@@ -54,7 +65,7 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
       ],
     },
     "object-pattern-match": {
-      icon: "🎯",
+      icon: Target,
       title: "Pattern Match",
       steps: [
         "Observe the given pattern carefully.",
@@ -63,7 +74,7 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
       ],
     },
     "memory-flash": {
-      icon: "🧠",
+      icon: Brain,
       title: "Memory Flash",
       steps: [
         "Memorize the color grid shown for a few seconds.",
@@ -72,7 +83,7 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
       ],
     },
     "flip-cards": {
-      icon: "🃏",
+      icon: Layers,
       title: "Flip Cards",
       steps: [
         "Memorize the card positions shown briefly.",
@@ -81,7 +92,7 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
       ],
     },
     "guess-single-number": {
-      icon: "🔍",
+      icon: Search,
       title: "Find the Unique Number",
       steps: [
         "All numbers appear twice except one.",
@@ -94,7 +105,7 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
   const rule = rulesContent[puzzle.name];
 
   return (
-    <div className="mt-10">
+    <div className="single-game">
       {showModal && (
         <SinglePuzzleResult
           time={totalSeconds * 1000 + milliseconds}
@@ -104,10 +115,10 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
       )}
 
       {puzzle.name && (
-        <div className="flex flex-col md:flex-row h-screen bg-slate-950 text-white overflow-hidden">
+        <div className="single-game-active flex flex-col md:flex-row bg-slate-950 text-white overflow-hidden">
           {/* ── PUZZLE AREA ─────────────────────────────── */}
           <div className="flex-1 overflow-auto no-scrollbar border-b md:border-b-0 md:border-r border-purple-500/20">
-            <div className="bg-slate-900/80 h-full p-3 sm:p-5">
+            <div className="game-panel h-full p-3 sm:p-5">
               {puzzle.name === "number-matrix" && (
                 <NumberMatrix
                   options={{ start, pause, checkScore }}
@@ -162,8 +173,8 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
             >
               {/* Timer */}
               <div className="text-center">
-                <p className="text-[10px] text-slate-500 uppercase tracking-widest mb-1 hidden md:block">
-                  ⏱ Elapsed Time
+                <p className="text-[10px] text-slate-500 uppercase tracking-widest mb-1 hidden md:flex items-center justify-center gap-1">
+                  <Clock3 size={12} aria-hidden="true" /> Elapsed time
                 </p>
                 <div
                   className="bg-slate-800/80 border border-cyan-500/20 rounded-xl px-3 py-2 md:px-5 md:py-3
@@ -187,7 +198,7 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
                     hover:scale-105 hover:shadow-[0_0_16px_rgba(239,68,68,0.5)]
                     border border-red-500/30 transition-all duration-300 whitespace-nowrap"
                 >
-                  🏳️ Give Up
+                  <Flag size={14} className="inline mr-1" aria-hidden="true" /> Give up
                 </button>
 
                 {/* Rules toggle — mobile only */}
@@ -198,7 +209,7 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
                     hover:border-purple-400/60 transition-all duration-300
                     md:hidden whitespace-nowrap"
                 >
-                  {showRules ? "✕ Hide" : "📖 Rules"}
+                  {showRules ? <><X size={14} className="inline mr-1" /> Hide</> : <><BookOpen size={14} className="inline mr-1" /> Rules</>}
                 </button>
               </div>
             </div>
@@ -208,8 +219,9 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
               <div className="md:hidden px-4 py-3 bg-slate-900/80 border-b border-purple-500/20">
                 {rule && (
                   <div>
-                    <p className="font-bold text-purple-400 text-sm mb-2">
-                      {rule.icon} {rule.title}
+                    <p className="font-bold text-purple-400 text-sm mb-2 flex items-center gap-2">
+                      <rule.icon size={15} aria-hidden="true" />
+                      {rule.title}
                     </p>
                     <ol className="space-y-1">
                       {rule.steps.map((s, i) => (
@@ -233,12 +245,13 @@ export default function SingleGame({ puzzle, handleLevelChange, setScreen }) {
                 rounded-2xl p-5 shadow-[0_0_15px_rgba(139,92,246,0.08)] w-full"
               >
                 <h2 className="text-sm font-bold mb-4 text-purple-400 flex items-center gap-2">
-                  📖 How to Solve
+                  <BookOpen size={15} aria-hidden="true" /> How to solve
                 </h2>
                 {rule && (
                   <div className="text-slate-300 text-sm leading-relaxed space-y-2">
-                    <p className="font-bold text-cyan-400">
-                      {rule.icon} {rule.title}
+                    <p className="font-bold text-cyan-400 flex items-center gap-2">
+                      <rule.icon size={15} aria-hidden="true" />
+                      {rule.title}
                     </p>
                     <ol className="space-y-2 mt-2">
                       {rule.steps.map((s, i) => (

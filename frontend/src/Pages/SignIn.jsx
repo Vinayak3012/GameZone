@@ -2,12 +2,12 @@ import { useState } from "react";
 import { auth } from "../config/firebase";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-
 import {
   createUserWithEmailAndPassword,
   sendEmailVerification,
   updateProfile,
 } from "firebase/auth";
+import { ArrowRight } from "lucide-react";
 
 export default function SignIn({
   setMessage,
@@ -69,116 +69,66 @@ export default function SignIn({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center z-[50]">
-      {/* Ambient glows */}
-      <div className="absolute top-1/4 right-1/4 w-72 h-72 bg-purple-600/15 rounded-full blur-[100px] pointer-events-none"></div>
-      <div className="absolute bottom-1/4 left-1/4 w-72 h-72 bg-cyan-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+    <main className="auth-shell">
+      <section className="auth-card">
+        <img className="auth-brand" src="/logo.png" alt="GameZone" />
+        <h1>Create your account</h1>
+        <p>Join GameZone and start your next challenge.</p>
 
-      {/* Modal Card */}
-      <div
-        className="relative w-full max-w-md mx-4
-        bg-slate-900/85 backdrop-blur-2xl
-        border border-purple-500/25
-        rounded-2xl shadow-[0_0_60px_rgba(168,85,247,0.2)]
-        p-8 space-y-5 text-white z-10"
-      >
-        {/* Soft Neon Border Layer */}
-        <div className="absolute inset-0 rounded-2xl border border-cyan-400/10 pointer-events-none"></div>
-
-        {/* Header */}
-        <div className="text-center pb-4 border-b border-slate-800">
-          <div className="text-3xl mb-2">🚀</div>
-          <h2 className="text-2xl font-black tracking-tight bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
-            Create Account
-          </h2>
-          <p className="text-slate-500 text-xs mt-1">Join the arena today</p>
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleAuth} className="space-y-4">
-          {/* Username */}
-          <div>
-            <label className="text-xs text-slate-500 uppercase tracking-widest mb-1.5 block">
-              Username
-            </label>
+        <form onSubmit={handleAuth} className="auth-form">
+          <label htmlFor="register-username">
+            Username
             <input
+              id="register-username"
               type="text"
               placeholder="Your gamer tag"
               required
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl
-                bg-slate-800/80 border border-slate-700
-                text-white placeholder-slate-600 text-sm
-                focus:border-purple-500/70 focus:ring-1 focus:ring-purple-500/30
-                outline-none transition-all duration-300"
+              className="form-control"
             />
-          </div>
+          </label>
 
-          {/* Email */}
-          <div>
-            <label className="text-xs text-slate-500 uppercase tracking-widest mb-1.5 block">
-              Email
-            </label>
+          <label htmlFor="register-email">
+            Email
             <input
+              id="register-email"
               type="email"
-              placeholder="your@email.com"
+              placeholder="you@example.com"
               required
               autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl
-                bg-slate-800/80 border border-slate-700
-                text-white placeholder-slate-600 text-sm
-                focus:border-purple-500/70 focus:ring-1 focus:ring-purple-500/30
-                outline-none transition-all duration-300"
+              className="form-control"
             />
-          </div>
+          </label>
 
-          {/* Password */}
-          <div>
-            <label className="text-xs text-slate-500 uppercase tracking-widest mb-1.5 block">
-              Password
-            </label>
+          <label htmlFor="register-password">
+            Password
             <input
+              id="register-password"
               type="password"
-              placeholder="••••••••"
+              placeholder="Create a password"
               required
+              autoComplete="new-password"
               value={password}
-              autoComplete="current-password"
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl
-                bg-slate-800/80 border border-slate-700
-                text-white placeholder-slate-600 text-sm
-                focus:border-cyan-500/70 focus:ring-1 focus:ring-cyan-500/30
-                outline-none transition-all duration-300"
+              className="form-control"
             />
-          </div>
+          </label>
 
-          {/* Sign Up Button */}
-          <button
-            type="submit"
-            className="w-full py-3 rounded-xl font-bold text-sm
-              bg-gradient-to-r from-purple-500 to-cyan-500
-              hover:from-cyan-500 hover:to-purple-500
-              hover:scale-[1.02] hover:shadow-[0_0_25px_rgba(139,92,246,0.6)]
-              transition-all duration-300"
-          >
-            Create Account →
+          <button type="submit" className="button-primary">
+            Create account <ArrowRight size={16} aria-hidden="true" />
           </button>
-
-          {/* Switch to Login */}
-          <p
-            onClick={() => navigate("/login")}
-            className="text-xs text-center text-slate-500 cursor-pointer transition-colors duration-200"
-          >
-            Already have an account?{" "}
-            <span className="text-cyan-400 font-semibold hover:underline ml-1">
-              Login
-            </span>
-          </p>
         </form>
-      </div>
-    </div>
+
+        <p className="auth-switch">
+          Already have an account?{" "}
+          <button type="button" onClick={() => navigate("/login")}>
+            Sign in
+          </button>
+        </p>
+      </section>
+    </main>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ArrowRight, CheckCircle2, Clock3, Target, X } from "lucide-react";
 
 export default function SinglePuzzleResult({ onNext, time, onClose }) {
   const [step, setStep] = useState("result");
@@ -26,8 +27,9 @@ export default function SinglePuzzleResult({ onNext, time, onClose }) {
         <button
           onClick={onClose}
           className="absolute top-3 right-3 text-gray-400 hover:text-white text-lg"
+          aria-label="Close result"
         >
-          ✕
+          <X size={18} aria-hidden="true" />
         </button>
 
         {step === "result" && (
@@ -38,7 +40,9 @@ export default function SinglePuzzleResult({ onNext, time, onClose }) {
         bg-gradient-to-r from-green-400 to-cyan-400
         bg-clip-text text-transparent"
             >
-              🎉 Puzzle Completed!
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2 size={22} /> Puzzle completed
+              </span>
             </h2>
 
             <p className="text-gray-400 mb-5">
@@ -51,7 +55,9 @@ export default function SinglePuzzleResult({ onNext, time, onClose }) {
         rounded-xl p-4 mb-6
         shadow-[0_0_15px_rgba(0,255,255,0.2)]"
             >
-              <p className="text-xs text-gray-400 mb-1">⏱ Your Time</p>
+              <p className="flex items-center justify-center gap-2 text-xs text-gray-400 mb-1">
+                <Clock3 size={13} aria-hidden="true" /> Your time
+              </p>
 
               <p className="text-xl font-bold text-cyan-400">{formatTime()}</p>
             </div>
@@ -60,21 +66,16 @@ export default function SinglePuzzleResult({ onNext, time, onClose }) {
             <div className="flex gap-4">
               <button
                 onClick={onClose}
-                className="flex-1 py-2 rounded-lg
-            bg-slate-700 hover:bg-slate-600
-            transition"
+                className="button-secondary flex-1"
               >
                 Back
               </button>
 
               <button
                 onClick={() => setStep("level")}
-                className="flex-1 py-2 rounded-lg font-semibold
-            bg-gradient-to-r from-purple-500 to-cyan-500
-            hover:shadow-[0_0_20px_rgba(139,92,246,0.6)]
-            transition-all"
+                className="button-primary flex-1"
               >
-                Next →
+                Next <ArrowRight size={15} aria-hidden="true" />
               </button>
             </div>
           </>
@@ -84,38 +85,31 @@ export default function SinglePuzzleResult({ onNext, time, onClose }) {
           <>
             {/* Title */}
             <h2 className="text-xl font-bold mb-5 text-purple-400">
-              🎯 Select Difficulty
+              <span className="inline-flex items-center gap-2">
+                <Target size={19} aria-hidden="true" /> Select difficulty
+              </span>
             </h2>
 
             <div className="flex flex-col gap-4">
               <button
                 onClick={() => onNext(0)}
-                className="py-3 rounded-xl font-semibold
-            bg-green-500/20 border border-green-400/30
-            hover:bg-green-500/30 hover:shadow-[0_0_15px_rgba(34,197,94,0.6)]
-            transition"
+                className="button-secondary"
               >
-                🟢 Easy
+                Easy
               </button>
 
               <button
                 onClick={() => onNext(1)}
-                className="py-3 rounded-xl font-semibold
-            bg-yellow-500/20 border border-yellow-400/30
-            hover:bg-yellow-500/30 hover:shadow-[0_0_15px_rgba(234,179,8,0.6)]
-            transition"
+                className="button-secondary"
               >
-                🟡 Medium
+                Medium
               </button>
 
               <button
                 onClick={() => onNext(2)}
-                className="py-3 rounded-xl font-semibold
-            bg-red-500/20 border border-red-400/30
-            hover:bg-red-500/30 hover:shadow-[0_0_15px_rgba(239,68,68,0.6)]
-            transition"
+                className="button-secondary"
               >
-                🔴 Hard
+                Hard
               </button>
             </div>
           </>

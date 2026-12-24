@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import PuzzleMessage from "../PuzzleMessage";
 import CircularTimer from "../CircularTimer";
 import CryptoJS from "crypto-js";
+import { LockKeyhole, Search } from "lucide-react";
 
 function hashAnswer(answer) {
   return CryptoJS.SHA256(answer.toString()).toString();
@@ -69,8 +70,9 @@ export default function GuessNumber({ options, puzzle }) {
       )}
 
       {/* Title */}
-      <h2 className="text-xl font-bold mb-4 bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent text-center">
-        🔍 Find the Unique Number
+      <h2 className="flex items-center justify-center gap-2 text-xl font-bold mb-4 text-center">
+        <Search size={21} color="var(--cyan)" aria-hidden="true" />
+        Find the unique number
       </h2>
 
       {showPuzzle && <CircularTimer timeLeft={timeLeft} total={7} />}
@@ -107,22 +109,14 @@ export default function GuessNumber({ options, puzzle }) {
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             placeholder="Your answer..."
-            className="w-52 px-4 py-3 rounded-xl
-              bg-slate-800/80 border border-slate-700
-              focus:border-cyan-500/70 focus:ring-1 focus:ring-cyan-500/30
-              text-center text-white text-lg font-bold
-              outline-none transition-all duration-300"
+            className="game-input w-52 text-center text-lg font-bold"
           />
 
           <button
             onClick={onLock}
-            className="px-8 py-2.5 rounded-xl font-bold text-sm
-              bg-gradient-to-r from-cyan-500 to-purple-600
-              hover:from-purple-500 hover:to-cyan-500
-              hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.6)]
-              transition-all duration-300"
+            className="button-primary"
           >
-            🔒 Lock Answer
+            <LockKeyhole size={15} aria-hidden="true" /> Lock answer
           </button>
         </div>
       )}

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import PuzzleMessage from "../PuzzleMessage";
 import CryptoJS from "crypto-js";
+import { Check, Grid3X3 } from "lucide-react";
 
 function hashAnswer(answer) {
   return CryptoJS.SHA256(answer.toString()).toString();
@@ -91,8 +92,9 @@ export default function NumberMatrix({ options, puzzle }) {
       )}
 
       {/* Title */}
-      <h1 className="text-lg sm:text-2xl font-extrabold mb-4 tracking-wide bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent text-center">
-        🧩 Number Matrix Challenge
+      <h1 className="flex items-center justify-center gap-2 text-lg sm:text-2xl font-extrabold mb-4 tracking-wide text-center">
+        <Grid3X3 size={22} color="var(--cyan)" aria-hidden="true" />
+        Number Matrix
       </h1>
 
       {/* Grid size badge */}
@@ -159,13 +161,9 @@ export default function NumberMatrix({ options, puzzle }) {
       {/* Check Answer Button */}
       <button
         onClick={checkPuzzleAnswer}
-        className="mt-6 px-8 py-3 rounded-xl font-bold text-sm
-          bg-gradient-to-r from-cyan-500 to-purple-600
-          hover:from-purple-500 hover:to-cyan-500
-          hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.7)]
-          transition-all duration-300"
+        className="button-primary mt-6"
       >
-        ✅ Check Answer
+        <Check size={16} aria-hidden="true" /> Check answer
       </button>
     </div>
   );

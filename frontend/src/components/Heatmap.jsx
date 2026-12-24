@@ -77,13 +77,13 @@ export default function Heatmap({ activity }) {
 
   const getColor = (day) => {
     if (!day.inMonth || day.isFuture) return "transparent";
-    if (day.count > 0) return "#22c55e";
-    return "#1e293b";
+    if (day.count > 0) return "#8B5CF6";
+    return "#1B263B";
   };
 
   const getBorder = (day) => {
     if (!day.inMonth || day.isFuture) return "none";
-    return "1px solid #334155";
+    return "1px solid #273449";
   };
 
   const blockWidth = (weeks) =>

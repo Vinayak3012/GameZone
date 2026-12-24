@@ -1,176 +1,192 @@
+import { Link } from "react-router-dom";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Award,
+  Brain,
+  Clock3,
+  Eye,
+  Flag,
+  Grid3X3,
+  Target,
+  Trophy,
+  Zap,
+} from "lucide-react";
+import NumberMatrixArt from "../../assets/NumberMatrix.webp";
+import PatternMatchArt from "../../assets/ObjectP.webp";
+import MemoryFlashArt from "../../assets/MemorizePattern.webp";
+
+const generalRules = [
+  { icon: Grid3X3, text: <>Solve <strong>5 puzzles</strong> to complete today’s challenge.</> },
+  { icon: Clock3, text: "Each puzzle has its own live timer." },
+  { icon: Target, text: <>You have <strong>one attempt</strong> per day.</> },
+  { icon: Flag, text: "Giving up marks the current puzzle as failed." },
+  { icon: AlertTriangle, text: "Leaving the page ends your active challenge." },
+];
+
+const rankingRules = [
+  { icon: Zap, text: "Scores reflect speed and puzzle difficulty." },
+  { icon: Award, text: "Completing the full challenge counts toward ranking." },
+  { icon: Trophy, text: "Faster completion can improve your position." },
+];
+
+const puzzleRules = [
+  {
+    icon: Grid3X3,
+    title: "Number Matrix",
+    desc: "Fill the grid without repeating numbers across rows and columns.",
+  },
+  {
+    icon: Target,
+    title: "Pattern Match",
+    desc: "Identify the sequence and complete its visual pattern.",
+  },
+  {
+    icon: Brain,
+    title: "Memory Flash",
+    desc: "Memorize the color grid, then recreate it when it disappears.",
+  },
+  {
+    icon: Eye,
+    title: "Flip Cards",
+    desc: "Remember card positions and find all matching pairs.",
+  },
+  {
+    icon: Target,
+    title: "Unique Number",
+    desc: "Find the number that appears only once.",
+  },
+];
+
+const featuredGames = [
+  { title: "Number Matrix", category: "Logic", image: NumberMatrixArt },
+  { title: "Pattern Match", category: "Visual", image: PatternMatchArt },
+  { title: "Memory Flash", category: "Memory", image: MemoryFlashArt },
+];
+
 export default function Rules({ onStartPuzzle }) {
   return (
-    <div
-      className="min-h-screen flex justify-center
-      bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white py-10 relative overflow-hidden"
-    >
-      {/* Ambient glows */}
-      <div className="absolute top-20 left-10 w-80 h-80 bg-purple-600/10 rounded-full blur-[120px] pointer-events-none"></div>
-      <div className="absolute bottom-20 right-10 w-80 h-80 bg-cyan-500/8 rounded-full blur-[120px] pointer-events-none"></div>
-
-      <div className="relative z-10 w-full max-w-5xl px-4">
-        {/* Title */}
-        <div className="text-center mb-10">
-          <h1
-            className="text-5xl font-black mb-2
-            bg-gradient-to-r from-cyan-400 via-purple-400 to-cyan-400
-            bg-clip-text text-transparent"
-          >
-            ⚡ Daily Challenge
-          </h1>
-          <p className="text-slate-500 text-sm tracking-widest uppercase">
-            Solve 5 puzzles · One attempt · Today only
+    <main className="page-shell">
+      <section className="hero-panel">
+        <div className="hero-copy">
+          <span className="eyebrow">
+            <Zap size={15} aria-hidden="true" />
+            GameZone · Daily
+          </span>
+          <h1>Your daily test of focus.</h1>
+          <p>
+            Five puzzles. One attempt. Take on today’s challenge and see how
+            your skills stack up.
           </p>
+          <br></br>
+          <Link className="button-secondary" to="/games">
+            Explore all games <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
-
-        <div className="grid md:grid-cols-2 gap-5">
-          {/* LEFT SIDE */}
-          <div className="space-y-4">
-            {/* General Rules */}
-            <div
-              className="bg-slate-900/70 backdrop-blur-lg border border-purple-500/20
-              rounded-2xl p-5 shadow-[0_0_20px_rgba(139,92,246,0.1)]"
-            >
-              <h2 className="text-sm font-bold text-cyan-400 mb-4 uppercase tracking-widest flex items-center gap-2">
-                <span>📌</span> General Rules
-              </h2>
-
-              <ul className="space-y-2.5 text-sm text-slate-300">
-                {[
-                  {
-                    icon: "✔",
-                    text: (
-                      <>
-                        Solve <b className="text-white">5 puzzles</b> to
-                        complete
-                      </>
-                    ),
-                  },
-                  { icon: "⏱", text: "Each puzzle has a live timer" },
-                  {
-                    icon: "🚫",
-                    text: (
-                      <>
-                        <b className="text-white">1 attempt</b> per day only
-                      </>
-                    ),
-                  },
-                  { icon: "❌", text: "Give up = puzzle marked failed" },
-                  { icon: "⚠", text: "Leaving page ends the challenge" },
-                ].map((item, i) => (
-                  <li
-                    key={i}
-                    className="flex items-start gap-3 bg-slate-800/40 rounded-xl px-3 py-2.5"
-                  >
-                    <span className="text-base flex-shrink-0">{item.icon}</span>
-                    <span>{item.text}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Leaderboard */}
-            <div
-              className="bg-slate-900/70 backdrop-blur-lg border border-yellow-500/20
-              rounded-2xl p-5 shadow-[0_0_15px_rgba(234,179,8,0.08)]"
-            >
-              <h2 className="text-sm font-bold text-yellow-400 mb-4 uppercase tracking-widest flex items-center gap-2">
-                <span>🏆</span> Ranking
-              </h2>
-              <ul className="space-y-2 text-sm text-slate-300">
-                {[
-                  { icon: "⚡", text: "Score based on speed & difficulty" },
-                  { icon: "🎯", text: "Only full completion counts" },
-                  { icon: "📊", text: "Faster completion = higher rank" },
-                ].map((item, i) => (
-                  <li key={i} className="flex items-center gap-3">
-                    <span>{item.icon}</span>
-                    <span>{item.text}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Warning */}
-            <div
-              className="bg-red-500/8 border border-red-500/25
-              rounded-xl p-4 text-sm text-red-300 flex items-start gap-3"
-            >
-              <span className="text-base flex-shrink-0">⚠️</span>
-              <span>No retry. Make sure you're ready before starting.</span>
-            </div>
-
-            {/* START BUTTON */}
-            <button
-              onClick={onStartPuzzle}
-              className="w-full py-4 text-base font-black rounded-xl
-                bg-gradient-to-r from-purple-500 to-cyan-500
-                hover:from-cyan-500 hover:to-purple-500
-                hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(139,92,246,0.7)]
-                transition-all duration-300 tracking-wide"
-            >
-              🚀 Start Challenge
-            </button>
+        <div className="hero-side">
+          <div className="hero-side-label">
+            <Clock3 size={16} aria-hidden="true" />
+            Today’s challenge
           </div>
-
-          {/* RIGHT SIDE - GAME RULES */}
-          <div
-            className="bg-slate-900/70 backdrop-blur-lg border border-cyan-500/20
-            rounded-2xl p-5 shadow-[0_0_15px_rgba(0,255,255,0.07)]"
-          >
-            <h2 className="text-sm font-bold text-purple-400 mb-5 uppercase tracking-widest flex items-center gap-2">
-              <span>🎮</span> Puzzle Rules
-            </h2>
-
-            <div className="space-y-3 text-sm">
-              {[
-                {
-                  icon: "🧠",
-                  title: "Number Matrix",
-                  desc: "Fill grid without repeating numbers in rows & columns.",
-                  color: "border-cyan-500/20 hover:border-cyan-400/40",
-                },
-                {
-                  icon: "🔍",
-                  title: "Pattern Matching",
-                  desc: "Identify the correct pattern from given options.",
-                  color: "border-purple-500/20 hover:border-purple-400/40",
-                },
-                {
-                  icon: "⚡",
-                  title: "Memory Flash",
-                  desc: "Memorize grid quickly and recreate after it disappears.",
-                  color: "border-yellow-500/20 hover:border-yellow-400/40",
-                },
-                {
-                  icon: "🃏",
-                  title: "Flip Card",
-                  desc: "Match pairs by remembering card positions.",
-                  color: "border-pink-500/20 hover:border-pink-400/40",
-                },
-                {
-                  icon: "🎯",
-                  title: "Unique Number",
-                  desc: "Find the number that appears only once.",
-                  color: "border-green-500/20 hover:border-green-400/40",
-                },
-              ].map((item, i) => (
-                <div
-                  key={i}
-                  className={`bg-slate-800/50 border ${item.color} p-4 rounded-xl transition-all duration-300`}
-                >
-                  <p className="font-bold text-white mb-1">
-                    {item.icon} {item.title}
-                  </p>
-                  <p className="text-slate-400 text-xs leading-relaxed">
-                    {item.desc}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
+          <strong>5 puzzles</strong>
+          <span>Play through every round to submit your score.</span>
         </div>
+      </section>
+
+      <section className="featured-games">
+        <div className="section-title">
+          <div>
+            <h2>Featured games</h2>
+            <p>Quick picks from the GameZone library</p>
+          </div>
+          <Link className="featured-link" to="/games">
+            Browse library <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="featured-grid">
+          {featuredGames.map((game) => (
+            <Link className="featured-card" to="/games" key={game.title}>
+              <img src={game.image} alt="" />
+              <span>
+                <strong>{game.title}</strong>
+                <small>{game.category}</small>
+              </span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <div className="page-heading">
+        <span className="eyebrow">Before you begin</span>
+        <h1>Challenge briefing</h1>
+        <p>Review the rules, then start whenever you’re ready.</p>
       </div>
-    </div>
+
+      <div className="challenge-layout">
+        <div className="challenge-column">
+          <section className="panel challenge-card">
+            <h2>
+              <Zap size={17} color="var(--cyan)" aria-hidden="true" />
+              General rules
+            </h2>
+            <ul className="challenge-list">
+              {generalRules.map(({ icon: Icon, text }, index) => (
+                <li key={index}>
+                  <Icon size={16} color="var(--muted)" aria-hidden="true" />
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="panel challenge-card">
+            <h2>
+              <Trophy size={17} color="var(--accent)" aria-hidden="true" />
+              How ranking works
+            </h2>
+            <ul className="challenge-list">
+              {rankingRules.map(({ icon: Icon, text }, index) => (
+                <li key={index}>
+                  <Icon size={16} color="var(--muted)" aria-hidden="true" />
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <div className="challenge-warning">
+            <AlertTriangle size={17} aria-hidden="true" />
+            <span>No retry is available today. Start when you’re ready.</span>
+          </div>
+
+          <button
+            type="button"
+            className="button-primary"
+            onClick={onStartPuzzle}
+          >
+            Start daily challenge <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </div>
+
+        <section className="panel challenge-card">
+          <h2>
+            <Brain size={17} color="var(--cyan)" aria-hidden="true" />
+            Puzzle types
+          </h2>
+          <div className="challenge-column">
+            {puzzleRules.map(({ icon: Icon, title, desc }) => (
+              <article className="puzzle-rule" key={title}>
+                <strong className="flex items-center gap-2">
+                  <Icon size={15} color="var(--accent)" aria-hidden="true" />
+                  {title}
+                </strong>
+                <p>{desc}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }

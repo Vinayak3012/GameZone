@@ -1,189 +1,151 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import {
+  ChevronDown,
+  Gamepad2,
+  LogOut,
+  Menu,
+  Trophy,
+  UserRound,
+  X,
+  Zap,
+} from "lucide-react";
 
 export default function Navbar({ options }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const navigate = useNavigate();
+  const user = options.user;
+  const playerName = user?.displayName || user?.email?.split("@")[0] || "Player";
+  const initial = playerName.charAt(0).toUpperCase();
+
+  const links = [
+    { to: "/", label: "Daily Challenge", icon: Zap },
+    { to: "/games", label: "Games", icon: Gamepad2 },
+    ...(user
+      ? [
+          { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
+          { to: "/profile", label: "Profile", icon: UserRound },
+        ]
+      : []),
+  ];
+
+  const closeMenus = () => {
+    setMenuOpen(false);
+    setProfileOpen(false);
+  };
+
+  const renderLinks = () =>
+    links.map(({ to, label, icon: Icon }) => (
+      <NavLink
+        key={to}
+        to={to}
+        end={to === "/"}
+        onClick={closeMenus}
+        className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}
+      >
+        <Icon size={16} aria-hidden="true" />
+        {label}
+      </NavLink>
+    ));
 
   return (
-    <nav className="w-full bg-slate-950/90 backdrop-blur-xl border-b border-purple-500/20 shadow-[0_0_30px_rgba(139,92,246,0.1)] fixed top-0 left-0 z-50">
-      <div className="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
-        {/* Logo */}
-        <div
-          onClick={() => navigate("/games")}
-          className="flex items-center gap-2 cursor-pointer group"
-        >
-          <span className="text-2xl">🎮</span>
-          <span className="text-2xl font-black tracking-widest bg-gradient-to-r from-cyan-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent group-hover:from-purple-400 group-hover:to-cyan-400 transition-all duration-500">
-            GameZone
-          </span>
-        </div>
+    <nav className="site-nav">
+      <div className="nav-inner">
+        <Link className="brand" to="/games" aria-label="GameZone games">
+          <img src="/logo.png" alt="GameZone" />
+        </Link>
 
-        {/* Desktop Buttons */}
-        <div className="hidden md:flex items-center gap-3">
-          <button
-            onClick={() => navigate("/")}
-            className="px-5 py-2 rounded-xl text-sm font-semibold text-slate-300
-              bg-slate-800/60 border border-purple-500/20
-              hover:border-purple-400/60 hover:text-white hover:bg-slate-800
-              hover:shadow-[0_0_15px_rgba(168,85,247,0.4)]
-              transition-all duration-300"
-          >
-            ⚡ Daily Challenge
-          </button>
+        <div className="nav-links">{renderLinks()}</div>
 
-          <button
-            onClick={() => navigate("/games")}
-            className="px-5 py-2 rounded-xl text-sm font-semibold text-slate-300
-              bg-slate-800/60 border border-purple-500/20
-              hover:border-cyan-400/60 hover:text-white hover:bg-slate-800
-              hover:shadow-[0_0_15px_rgba(0,255,255,0.3)]
-              transition-all duration-300"
-          >
-            🕹️ Games
-          </button>
-
-          {options.user && (
-            <>
+        <div className="nav-actions">
+          {user ? (
+            <div className="nav-profile">
               <button
-                onClick={() => navigate("/leaderboard")}
-                className="px-5 py-2 rounded-xl text-sm font-semibold text-slate-300
-                  bg-slate-800/60 border border-purple-500/20
-                  hover:border-yellow-400/60 hover:text-white hover:bg-slate-800
-                  hover:shadow-[0_0_15px_rgba(234,179,8,0.4)]
-                  transition-all duration-300"
+                type="button"
+                className="nav-profile-button"
+                aria-expanded={profileOpen}
+                aria-label={`Player menu for ${playerName}`}
+                onClick={() => setProfileOpen((open) => !open)}
               >
-                🏆 Leaderboard
+                <span className="nav-avatar">{initial}</span>
+                <span className="nav-profile-name">{playerName}</span>
+                <ChevronDown size={15} aria-hidden="true" />
               </button>
-
-              <button
-                onClick={() => navigate("/profile")}
-                className="px-5 py-2 rounded-xl text-sm font-semibold text-slate-300
-                  bg-slate-800/60 border border-purple-500/20
-                  hover:border-cyan-400/60 hover:text-white hover:bg-slate-800
-                  hover:shadow-[0_0_15px_rgba(0,255,255,0.3)]
-                  transition-all duration-300"
-              >
-                👤 Profile
-              </button>
-            </>
-          )}
-
-          {!options.user ? (
-            <button
-              onClick={() => navigate("/login")}
-              className="px-6 py-2 rounded-xl text-sm font-bold
-                bg-gradient-to-r from-cyan-500 to-purple-600
-                hover:from-purple-500 hover:to-cyan-500
-                hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.7)]
-                transition-all duration-300"
-            >
-              Login
-            </button>
+              {profileOpen && (
+                <div className="profile-menu">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigate("/profile");
+                      closeMenus();
+                    }}
+                  >
+                    <UserRound size={15} aria-hidden="true" />
+                    View profile
+                  </button>
+                  <button
+                    type="button"
+                    className="menu-logout"
+                    onClick={() => {
+                      closeMenus();
+                      options.handleLogout();
+                    }}
+                  >
+                    <LogOut size={15} aria-hidden="true" />
+                    Sign out
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <button
-              onClick={options.handleLogout}
-              className="px-6 py-2 rounded-xl text-sm font-bold
-                bg-gradient-to-r from-red-500 to-pink-600
-                hover:scale-105 hover:shadow-[0_0_18px_rgba(255,0,80,0.6)]
-                transition-all duration-300"
+              type="button"
+              className="button-primary"
+              onClick={() => navigate("/login")}
             >
-              Logout
+              Sign in
             </button>
           )}
         </div>
 
-        {/* Mobile Menu Button */}
-        <div className="md:hidden">
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="w-10 h-10 flex items-center justify-center rounded-xl
-              bg-slate-800 border border-purple-500/30
-              text-cyan-400 text-xl
-              hover:border-cyan-400/50 hover:shadow-[0_0_12px_rgba(0,255,255,0.4)]
-              transition-all duration-300"
-          >
-            {menuOpen ? "✕" : "☰"}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="nav-menu-button"
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <X size={19} /> : <Menu size={19} />}
+        </button>
       </div>
 
-      {/* Mobile Dropdown */}
       {menuOpen && (
-        <div className="md:hidden bg-slate-950/95 backdrop-blur-xl border-t border-purple-500/20 px-6 py-4 space-y-3">
-          <button
-            onClick={() => {
-              navigate("/");
-              setMenuOpen(false);
-            }}
-            className="w-full px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-300
-              bg-slate-800/60 border border-purple-500/20
-              hover:border-purple-400/50 transition-all"
-          >
-            ⚡ Daily Challenge
-          </button>
-
-          <button
-            onClick={() => {
-              navigate("/games");
-              setMenuOpen(false);
-            }}
-            className="w-full px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-300
-              bg-slate-800/60 border border-purple-500/20
-              hover:border-cyan-400/50 transition-all"
-          >
-            🕹️ Games
-          </button>
-
-          {options.user && (
-            <>
-              <button
-                onClick={() => {
-                  navigate("/leaderboard");
-                  setMenuOpen(false);
-                }}
-                className="w-full px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-300
-                  bg-slate-800/60 border border-purple-500/20
-                  hover:border-yellow-400/50 transition-all"
-              >
-                🏆 Leaderboard
-              </button>
-
-              <button
-                onClick={() => {
-                  navigate("/profile");
-                  setMenuOpen(false);
-                }}
-                className="w-full px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-300
-                  bg-slate-800/60 border border-purple-500/20
-                  hover:border-cyan-400/50 transition-all"
-              >
-                👤 Profile
-              </button>
-            </>
-          )}
-
-          {!options.user ? (
+        <div className="mobile-nav">
+          {renderLinks()}
+          {user ? (
             <button
+              type="button"
+              className="button-danger"
               onClick={() => {
-                navigate("/login");
-                setMenuOpen(false);
+                closeMenus();
+                options.handleLogout();
               }}
-              className="w-full px-6 py-2.5 rounded-xl font-bold
-                bg-gradient-to-r from-cyan-500 to-purple-600
-                hover:shadow-[0_0_18px_rgba(139,92,246,0.6)]
-                transition-all duration-300"
             >
-              Login
+              <LogOut size={16} aria-hidden="true" />
+              Sign out
             </button>
           ) : (
             <button
-              onClick={options.handleLogout}
-              className="w-full px-6 py-2.5 rounded-xl font-bold
-                bg-gradient-to-r from-red-500 to-pink-600
-                transition-all duration-300"
+              type="button"
+              className="button-primary"
+              onClick={() => {
+                navigate("/login");
+                closeMenus();
+              }}
             >
-              Logout
+              <UserRound size={16} aria-hidden="true" />
+              Sign in
             </button>
           )}
         </div>

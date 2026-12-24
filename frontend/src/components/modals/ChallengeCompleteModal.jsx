@@ -1,3 +1,5 @@
+import { CircleCheck, CircleX, Trophy } from "lucide-react";
+
 export default function ChallengeCompleteModal({
   scoreData,
   onClose,
@@ -43,12 +45,12 @@ export default function ChallengeCompleteModal({
         {!challengeStatus && (
           <>
             <div className="text-center mb-6">
-              <div className="text-5xl mb-3">🎉</div>
-              <h2 className="text-3xl font-black bg-gradient-to-r from-green-400 to-cyan-400 bg-clip-text text-transparent mb-2">
+              <Trophy className="mx-auto mb-3 text-purple-300" size={38} />
+              <h2 className="text-2xl font-bold text-white mb-2">
                 Congratulations!
               </h2>
               <p className="text-slate-400 text-sm">
-                You successfully completed today's challenge!
+                You successfully completed today&apos;s challenge!
               </p>
             </div>
           </>
@@ -57,8 +59,8 @@ export default function ChallengeCompleteModal({
         {challengeStatus && (
           <>
             <div className="text-center mb-6">
-              <div className="text-5xl mb-3">😔</div>
-              <h2 className="text-3xl font-black bg-gradient-to-r from-red-400 to-rose-500 bg-clip-text text-transparent mb-2">
+              <CircleX className="mx-auto mb-3 text-red-300" size={38} />
+              <h2 className="text-2xl font-bold text-white mb-2">
                 Challenge Failed
               </h2>
               <p className="text-slate-400 text-sm">Better luck next time!</p>
@@ -108,7 +110,13 @@ export default function ChallengeCompleteModal({
                       puzzle.status ? "text-green-400" : "text-red-400"
                     }`}
                   >
-                    {puzzle.status ? "✅ Completed" : "❌ Failed"}
+                    <span className="inline-flex items-center gap-1">
+                      {puzzle.status ? (
+                        <><CircleCheck size={14} /> Completed</>
+                      ) : (
+                        <><CircleX size={14} /> Failed</>
+                      )}
+                    </span>
                   </td>
                   <td className="py-3 px-4 font-mono text-sm text-slate-300">
                     {puzzle.time?.hour}h {puzzle.time?.min}m {puzzle.time?.sec}s{" "}
@@ -122,8 +130,7 @@ export default function ChallengeCompleteModal({
 
         {/* Total Time */}
         <div
-          className="bg-slate-800/60 border border-cyan-500/20 rounded-xl px-6 py-4 text-center mb-6
-          shadow-[0_0_15px_rgba(0,255,255,0.08)]"
+          className="game-panel bg-slate-800/60 border border-cyan-500/20 rounded-xl px-6 py-4 text-center mb-6"
         >
           <p className="text-xs text-slate-500 uppercase tracking-widest mb-1">
             Total Time
@@ -137,11 +144,7 @@ export default function ChallengeCompleteModal({
         <div className="flex justify-center">
           <button
             onClick={onClose}
-            className="px-10 py-3 rounded-xl font-bold
-              bg-gradient-to-r from-purple-500 to-cyan-500
-              hover:from-cyan-500 hover:to-purple-500
-              hover:scale-105 hover:shadow-[0_0_25px_rgba(139,92,246,0.6)]
-              transition-all duration-300"
+            className="button-primary"
           >
             Done
           </button>

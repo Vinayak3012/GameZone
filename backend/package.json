@@ -10,6 +10,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@upstash/redis": "^1.37.0",
     "bullmq": "^5.73.0",
     "cors": "^2.8.6",
     "crypto": "^1.0.1",

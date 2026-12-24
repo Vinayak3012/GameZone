@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import PuzzleMessage from "../PuzzleMessage";
 import CircularTimer from "../CircularTimer";
+import { Brain, Check } from "lucide-react";
 
 // Responsive cell size based on grid dimension
 function getCellSize(n) {
@@ -98,8 +99,9 @@ export default function MemoryFlash({ options, puzzle }) {
       )}
 
       {/* Title */}
-      <h2 className="text-lg sm:text-2xl font-bold mb-3 text-center bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
-        {showPuzzle ? "🧠 Memorize the Pattern" : "🧠 Recreate the Pattern"}
+      <h2 className="flex items-center justify-center gap-2 text-lg sm:text-2xl font-bold mb-3 text-center">
+        <Brain size={21} color="var(--cyan)" aria-hidden="true" />
+        {showPuzzle ? "Memorize the pattern" : "Recreate the pattern"}
       </h2>
 
       {/* Grid size badge */}
@@ -172,13 +174,9 @@ export default function MemoryFlash({ options, puzzle }) {
       {!showPuzzle && (
         <button
           onClick={checkPuzzleAnswer}
-          className="mt-5 px-8 py-3 rounded-xl font-bold text-sm
-            bg-gradient-to-r from-cyan-500 to-purple-600
-            hover:from-purple-500 hover:to-cyan-500
-            hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.7)]
-            transition-all duration-300"
+          className="button-primary mt-5"
         >
-          ✅ Check Answer
+          <Check size={16} aria-hidden="true" /> Check answer
         </button>
       )}
     </div>

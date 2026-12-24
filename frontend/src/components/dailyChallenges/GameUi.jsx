@@ -11,6 +11,17 @@ import axios from "axios";
 import MemoryFlash from "../game/MemoryFlash";
 import FlipCard from "../game/FlipCard";
 import GuessNumber from "../game/GuessNumber";
+import {
+  BookOpen,
+  Brain,
+  Clock3,
+  Flag,
+  Grid3X3,
+  Layers,
+  Search,
+  Target,
+  X,
+} from "lucide-react";
 
 const GUEST_USER_ID = 808;
 
@@ -167,7 +178,7 @@ export default function GameUI({
 
   const rulesMap = {
     puzzle1: {
-      icon: "🧩",
+      icon: Grid3X3,
       title: "Number Matrix",
       steps: [
         "Fill the grid — each number once per row & column.",
@@ -176,7 +187,7 @@ export default function GameUI({
       ],
     },
     puzzle2: {
-      icon: "🎯",
+      icon: Target,
       title: "Pattern Match",
       steps: [
         "Study the pattern carefully.",
@@ -185,7 +196,7 @@ export default function GameUI({
       ],
     },
     puzzle3: {
-      icon: "🧠",
+      icon: Brain,
       title: "Memory Flash",
       steps: [
         "Memorize the color grid shown briefly.",
@@ -194,7 +205,7 @@ export default function GameUI({
       ],
     },
     puzzle4: {
-      icon: "🃏",
+      icon: Layers,
       title: "Flip Cards",
       steps: [
         "Watch the card positions during preview.",
@@ -203,7 +214,7 @@ export default function GameUI({
       ],
     },
     puzzle5: {
-      icon: "🔍",
+      icon: Search,
       title: "Unique Number",
       steps: [
         "Every number appears twice — except one.",
@@ -252,8 +263,8 @@ export default function GameUI({
          * overflow-hidden on root prevents any child from breaking the viewport.
          */
         <div
-          className="flex flex-col md:flex-row bg-slate-950 text-white overflow-hidden"
-          style={{ height: "100dvh" }}
+          className="daily-active flex flex-col md:flex-row bg-slate-950 text-white overflow-hidden"
+          style={{ height: "calc(100dvh - var(--nav-height))" }}
         >
           {/* ══════════════════════════════════════════
               PUZZLE AREA
@@ -264,7 +275,7 @@ export default function GameUI({
             className="flex-1 min-h-0 overflow-auto no-scrollbar
                           border-b md:border-b-0 md:border-r border-purple-500/20"
           >
-            <div className="bg-slate-900/80 h-full p-2 sm:p-4 md:p-5">
+            <div className="game-panel h-full p-2 sm:p-4 md:p-5">
               {screen === "puzzle1" && (
                 <NumberMatrix
                   options={{ start, pause, checkScore }}
@@ -325,13 +336,13 @@ export default function GameUI({
 
               {/* Timer */}
               <div
-                className="bg-slate-800/90 border border-cyan-500/25 rounded-xl
+                className="game-panel bg-slate-800/90 border border-cyan-500/25 rounded-xl
                               px-3 py-1.5 md:px-5 md:py-3
                               shadow-[0_0_12px_rgba(0,255,255,0.07)]
                               text-center shrink-0"
               >
-                <p className="hidden md:block text-[10px] text-slate-500 uppercase tracking-widest mb-1">
-                  ⏱ Elapsed
+                <p className="hidden md:flex items-center justify-center gap-1 text-[10px] text-slate-500 uppercase tracking-widest mb-1">
+                  <Clock3 size={12} aria-hidden="true" /> Elapsed
                 </p>
                 <p
                   className="text-xs md:text-xl font-mono font-bold whitespace-nowrap
@@ -351,7 +362,7 @@ export default function GameUI({
                              hover:shadow-[0_0_14px_rgba(239,68,68,0.5)]
                              border border-red-500/30 transition-all duration-300 whitespace-nowrap"
                 >
-                  🏳 Give Up
+                  <Flag size={14} className="inline mr-1" aria-hidden="true" /> Give up
                 </button>
 
                 {/* Rules toggle — mobile only */}
@@ -362,7 +373,7 @@ export default function GameUI({
                              hover:border-purple-400/60 transition-all duration-300
                              md:hidden whitespace-nowrap"
                 >
-                  {showRules ? "✕ Hide" : "📖 How?"}
+                  {showRules ? <><X size={14} className="inline mr-1" /> Hide</> : <><BookOpen size={14} className="inline mr-1" /> Rules</>}
                 </button>
               </div>
             </div>
@@ -375,8 +386,9 @@ export default function GameUI({
               >
                 {rule && (
                   <>
-                    <p className="font-bold text-purple-400 text-sm mb-2">
-                      {rule.icon} {rule.title}
+                    <p className="font-bold text-purple-400 text-sm mb-2 flex items-center gap-2">
+                      <rule.icon size={15} aria-hidden="true" />
+                      {rule.title}
                     </p>
                     <ol className="space-y-1.5">
                       {rule.steps.map((s, i) => (
@@ -402,13 +414,14 @@ export default function GameUI({
                 className="bg-slate-900/70 border border-purple-500/20
                               rounded-2xl p-5 shadow-[0_0_15px_rgba(139,92,246,0.08)] w-full"
               >
-                <h2 className="text-sm font-bold mb-4 text-purple-400">
-                  📖 How to Solve
+                <h2 className="text-sm font-bold mb-4 text-purple-400 flex items-center gap-2">
+                  <BookOpen size={15} aria-hidden="true" /> How to solve
                 </h2>
                 {rule && (
                   <div className="space-y-3 text-sm">
-                    <p className="font-bold text-cyan-400">
-                      {rule.icon} {rule.title}
+                    <p className="font-bold text-cyan-400 flex items-center gap-2">
+                      <rule.icon size={15} aria-hidden="true" />
+                      {rule.title}
                     </p>
                     <ol className="space-y-2">
                       {rule.steps.map((s, i) => (

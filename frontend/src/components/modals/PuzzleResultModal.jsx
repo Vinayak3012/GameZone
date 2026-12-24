@@ -1,3 +1,5 @@
+import { ArrowRight, Clock3, Flag } from "lucide-react";
+
 export default function PuzzleResultModal({
   type = "success", // "success" | "failed"
   scoreData,
@@ -21,7 +23,7 @@ export default function PuzzleResultModal({
           bg-gradient-to-r from-green-400 to-cyan-400
           bg-clip-text text-transparent"
         >
-          🎉 Puzzle Completed!
+          Puzzle completed
         </h2>
 
         <p className="text-slate-400 text-sm mb-6">
@@ -30,11 +32,10 @@ export default function PuzzleResultModal({
 
         {/* Timer Card */}
         <div
-          className="bg-slate-800/80 border border-cyan-500/20 rounded-xl px-6 py-5 text-center
-          shadow-[0_0_20px_rgba(0,255,255,0.1)] mb-6"
+          className="game-panel bg-slate-800/80 border border-cyan-500/20 rounded-xl px-6 py-5 text-center mb-6"
         >
-          <p className="text-xs text-slate-500 uppercase tracking-widest mb-2">
-            ⏱ Your Time
+          <p className="flex items-center justify-center gap-2 text-xs text-slate-500 uppercase tracking-widest mb-2">
+            <Clock3 size={13} aria-hidden="true" /> Your time
           </p>
           <p className="text-2xl font-mono font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
             {scoreData.daily_puzzle_data.puzzle_info[puzzleNo - 1].time.hour}h{" "}
@@ -48,26 +49,17 @@ export default function PuzzleResultModal({
         <div className="flex justify-between gap-4">
           <button
             onClick={onGiveUp}
-            className="flex-1 bg-gradient-to-r from-red-600 to-rose-600
-              hover:from-red-500 hover:to-rose-500
-              py-2.5 rounded-xl font-bold text-sm
-              hover:scale-105 hover:shadow-[0_0_18px_rgba(239,68,68,0.5)]
-              border border-red-500/30
-              transition-all duration-300"
+            className="button-danger flex-1"
           >
-            🏳️ Give Up
+            <Flag size={14} aria-hidden="true" /> Give up
           </button>
 
           {type === "success" && (
             <button
               onClick={onNext}
-              className="flex-1 bg-gradient-to-r from-purple-500 to-cyan-500
-                hover:from-cyan-500 hover:to-purple-500
-                py-2.5 rounded-xl font-bold text-sm
-                hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.6)]
-                transition-all duration-300"
+              className="button-primary flex-1"
             >
-              Next Puzzle →
+              Next puzzle <ArrowRight size={15} aria-hidden="true" />
             </button>
           )}
         </div>
