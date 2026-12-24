@@ -8,6 +8,7 @@ import {
   updateProfile,
 } from "firebase/auth";
 import { ArrowRight } from "lucide-react";
+import GameZoneLogo from "../assets/logo.png";
 
 export default function SignIn({
   setMessage,
@@ -71,7 +72,7 @@ export default function SignIn({
   return (
     <main className="auth-shell">
       <section className="auth-card">
-        <img className="auth-brand" src="/logo.png" alt="GameZone" />
+        <img className="auth-brand" src={GameZoneLogo} alt="GameZone" />
         <h1>Create your account</h1>
         <p>Join GameZone and start your next challenge.</p>
 

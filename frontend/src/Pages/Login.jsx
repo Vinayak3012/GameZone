@@ -8,6 +8,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { ArrowRight, Gamepad2, Mail } from "lucide-react";
+import GameZoneLogo from "../assets/logo.png";
 
 export default function Login({ setMessage, setGameLoading, setErrorMessage }) {
   const [email, setEmail] = useState("");
@@ -99,7 +100,7 @@ export default function Login({ setMessage, setGameLoading, setErrorMessage }) {
   return (
     <main className="auth-shell">
       <section className="auth-card">
-        <img className="auth-brand" src="/logo.png" alt="GameZone" />
+        <img className="auth-brand" src={GameZoneLogo} alt="GameZone" />
         <h1>Welcome back</h1>
         <p>Sign in to continue playing.</p>
 

@@ -10,6 +10,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import GameZoneLogo from "../assets/logo.png";
 
 export default function Navbar({ options }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -53,7 +54,7 @@ export default function Navbar({ options }) {
     <nav className="site-nav">
       <div className="nav-inner">
         <Link className="brand" to="/games" aria-label="GameZone games">
-          <img src="/logo.png" alt="GameZone" />
+          <img src={GameZoneLogo} alt="GameZone" />
         </Link>
 
         <div className="nav-links">{renderLinks()}</div>
