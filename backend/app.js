@@ -13,7 +13,7 @@ const leaderboardRoutes = require("./routes/leaderboard");
 const dailyChallengeRoutes = require("./routes/dailyChallenge");
 
 const corsOptions = {
-  origin: ["https://project-o5790.vercel.app"], // array is better
+  origin: ["https://project-o5790.vercel.app", "http://localhost:5173"], // array is better
   methods: ["GET", "POST", "PUT", "PATCH"], // use array
   allowedHeaders: ["Content-Type", "Authorization"],
 };
